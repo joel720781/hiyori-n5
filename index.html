@@ -554,11 +554,12 @@ function view(t){box.innerHTML=t;box.scrollTop=0}
 function open(){if(!box.open)box.showModal();menu()}
 function menu(){stop();finished=true
 let html='<div class=row><b>🌸 N5 自習室</b>'+btn('回小屋','close()','')+'</div><h2>今天想加強什麼？</h2><div class=pairs>'+btn('🌱 初學模式',"style(1)",book.level==='easy'?'mint':'')+btn('🌸 練習模式',"style(2)",book.level!=='easy'?'mint':'')+'</div><small>'+(book.level==='easy'?'顯示中文指引與詞義':'答題時可切換中文提示')+' · 漢字讀寫考點於作答後揭曉</small>'+btn('📖 考試日文指令 · 16 句','guide()')+'<small>原創練習 · 已作答 '+book.seen.length+' / '+Object.keys(byId).length+' 題 · 待複習 '+book.wrong.length+' 題</small>'+btn('⏱ 全科模考 · 67 題 / 90 分鐘','intro()','full mint')+btn('🔊 試聽日語語音','test()')+'<small id=notice>聽力使用裝置日語合成語音，請先確認聽得見。</small>'
+if(book.pending){let d=book.pending;html=html.replace('<h2>', '<div class=tile>'+btn('繼續'+(d.mode==='mock'?'模考':d.mode==='review'?'錯題':'練習')+' · 已答 '+d.answers.length+' / '+d.ids.length,'resume()','full mint')+'<small>同一瀏覽器保留最近一回'+(d.mode==='mock'?' · 離開仍計時':'')+'</small></div><h2>')}
 if(book.wrong.length)html+=btn('訂正錯題 · 每回最多 10 題','review()','full pink')
 groups.forEach((g,j)=>{html+='<h3>'+g+' · '+limits[j]+' 分</h3><div class=pairs>';types.forEach((t,k)=>{if(group(k)===j)html+=btn(t+'<small>完成 '+pool[k].filter(x=>book.seen.includes(x.id)).length+' / '+pool[k].length+'</small>','drill('+k+')')});html+='</div>'})
 html+='<h3>最近模考</h3>'+ (book.history.map(x=>'<p>'+x+'</p>').join('')||'<small>完成整套後會保留最近五次成績。</small>')+'<details><summary>計分與備考建議</summary>'+rules()+'</details>';view(html)}
 function rules(){return '<p>正式 N5 採尺度得點。總分至少 80/180，語言知識與閱讀至少 38/120，聽力至少 19/60，缺考任一科不能合格。</p><p>本工具依答對比例換算，前兩科合計 答對數 ÷ 43 × 120，聽力答對數 ÷ 24 × 60，各自四捨五入。未答算錯。建議連續三次兩區各達 80%，再用官方例題與真人錄音交叉檢驗。這是自訂目標，非合格預測。</p><a target="_blank" rel="noopener" href="https://www.jlpt.jp/e/samples/sampleindex.html">JLPT 官方練習題 ↗</a>'}
-function intro(){finished=true;view('<h2>模考前先試聽</h2><p>文字語彙 21 題 · 20 分鐘\n文法閱讀 22 題 · 40 分鐘\n聽力 24 題 · 30 分鐘</p><p>各科獨立計時。時間到自動收卷，下一科手動開始。聽力每題播放一次，全部完成後顯示解析。離開或重整會放棄本次模考。</p>'+btn('🔊 試聽','test()')+'<small id=notice>確認能聽見日語後再開始。</small>'+btn('開始模考','mock()','full mint')+btn('返回','menu()')+rules())}
+function intro(){finished=true;view('<h2>模考前先試聽</h2><p>文字語彙 21 題 · 20 分鐘\n文法閱讀 22 題 · 40 分鐘\n聽力 24 題 · 30 分鐘</p><p>各科獨立計時。時間到自動收卷，下一科手動開始。聽力每題播放一次，全部完成後顯示解析。可從自習室續答，離開仍計時。</p>'+btn('🔊 試聽','test()')+'<small id=notice>確認能聽見日語後再開始。</small>'+btn('開始模考','mock()','full mint')+btn('返回','menu()')+rules())}
 function audio(t,cb){if(busy)return;const id=++token;let notice=$('notice')
 function fail(){if(id!==token)return;busy=false;plays=0;notice.textContent='無法播放。請開啟裝置日語語音或換瀏覽器後重試。';if($('listen'))$('listen').disabled=false}
 try{let u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.91;busy=true;notice.textContent=mode==='mock'&&!finished?'きいて ください':'播放中…';u.onend=()=>{if(token!==id)return;busy=false;notice.textContent=mode==='mock'&&!finished?'えらんで ください':'播放完畢';if(cb)cb()};u.onerror=fail;speechSynthesis.speak(u)}catch{fail()}}
@@ -566,7 +567,19 @@ function test(){audio('こんにちは。今日はいい天気ですね。')}
 function drill(k){let a=mix(pool[k]).sort((a,b)=>Number(book.seen.includes(a.id))-Number(book.seen.includes(b.id)));begin(a.slice(0,5),'practice')}
 function review(){begin(chooseN(book.wrong,10).map(id=>byId[id]),'review')}
 function mock(){let a=pool.flatMap((p,i)=>{if(i===10||i===11)return [...chooseN(p.slice(0,8),plan[i]-2),...chooseN(p.slice(8),2)];return chooseN(p,plan[i])});let r=new Set(a.filter(x=>x.k===0).map(x=>x.e));a.splice(7,5,...chooseN(pool[1].filter(x=>!r.has(x.e)),5));begin(a,'mock')}
-function begin(a,m){stop();list=a;mode=m;index=0;log=[];finished=false;startPart()}
+function checkpoint(rest=false,heard=false){
+book.pending={ids:list.map(x=>x.id),index,mode,part,deadline,rest,heard,order:chosen.map(v=>list[index].o.indexOf(v)),answers:log.map(({x,a})=>x.o.indexOf(a))}
+save()
+}
+function resume(){
+let d=book.pending;if(!d)return
+stop();list=d.ids.map(id=>byId[id]);index=d.index;mode=d.mode;part=d.part;deadline=d.deadline;finished=false
+log=d.answers.map((v,j)=>({x:list[j],a:list[j].o[v]??'未作答',ok:v===0}))
+if(d.rest)return transition()
+render(d)
+if(mode==='mock'){timer=setInterval(tick,500);tick()}
+}
+function begin(a,m){if(book.pending&&!confirm('開始新回合會取代未完成的進度，確定開始？'))return;stop();list=a;mode=m;index=0;log=[];finished=false;startPart()}
 function startPart(){stop();part=group(list[index].k);deadline=Date.now()+limits[part]*60000;render();if(mode==='mock'){timer=setInterval(tick,500);tick()}}
 function tick(){const rem=Math.ceil((deadline-Date.now())/1000);if(rem<=0){while(index<list.length&&group(list[index].k)===part)log.push({x:list[index++],a:'未作答',ok:false});transition();return}if($('clock'))$('clock').textContent=Math.floor(rem/60)+':'+String(rem%60).padStart(2,'0')}
 const jpTypes='かんじの よみかた|ことばの かきかた|ことば|にた いみ|ぶんぽう|ぶんの くみたて|ぶんしょう|みじかい ぶん|ながい ぶん|じょうほう|なにを しますか|ポイント|どんな とき|へんじ'.split('|')
@@ -585,7 +598,7 @@ if(x.k===1)return '「'+lex[i][1]+'」'+(lex[i][1]==='きる'?(lex[i][0]==='着�
 if(x.k===12)return situations[i]
 if(x.k>=10)return ''
 return ruby(x.t.replace('請選過去式敬體。','').replace(/^排列.+\n/,'').replace('（　）に住んで','（　）に住んで'))}
-function render(){const x=list[index];chosen=mix(x.o);plays=0
+function render(d){const x=list[index];chosen=d?d.order.map(v=>x.o[v]):mix(x.o);plays=0
 const m=mode==='mock',easy=book.level==='easy',k=x.k,j=pool[k].indexOf(x)
 let hint=guides[k]+(k<2?' · '+lex[j][2]:k===12?' · '+x.t:k===5?' · 先找句尾的動詞或です。':k===11?' · 留意人物、時間、數量與轉折。':'')
 const gloss={
@@ -599,27 +612,28 @@ const gloss={
 9:'哪天晚上七點可以游泳？|一大兩小多少錢？|九點四十五分前到機場，最晚搭哪班車？|哪班車十點抵達？|什麼能外帶？|蕎麥麵加茶多少錢？'}
 if(gloss[k])hint=guides[k]+' · '+gloss[k].split('|')[j]
 let aid=m?'':(easy?'':btn(book.hints?'隱藏中文':'顯示中文','toggle()').replace('<button','<button id=hintBtn'))+'<small id=helpLine '+(easy||book.hints?'':'hidden')+'>'+hint+'</small>'
-view('<div class=row>'+btn(m?'やめる':'退出','leave()','')+'<b>'+(m?jpTypes[k]:types[k])+'</b><b id=clock></b></div><p>'+(index+1)+' / '+list.length+'　'+(m?['もじ・ごい','ぶんぽう・どっかい','ちょうかい'][part]:'答對 +1 💧 +2 🪙')+'</p><progress max='+list.length+' value='+index+'></progress><p lang=ja>'+prompts[k]+'</p>'+aid+(stem(x)?'<p class=tile lang=ja>'+stem(x)+'</p>':'')+(x.voice?btn(m?'▶ きく':'▶ 播放日語','listen()','full mint').replace('<button','<button id=listen')+'<small id=notice>'+(m?'いちどだけ きけます。':'可重播')+'</small>':'')+'<div id=ans class=pairs lang=ja>'+chosen.map((a,i)=>btn(x.spoken?['①','②','③'][i]:k===1?a:ruby(a),'pick('+i+')').replace('<button',x.voice?'<button disabled':'<button')).join('')+'</div><div id=why aria-live=polite></div>')}
+view('<div class=row>'+btn(m?'やめる':'退出','leave()','')+'<b>'+(m?jpTypes[k]:types[k])+'</b><b id=clock></b></div><p>'+(index+1)+' / '+list.length+'　'+(m?['もじ・ごい','ぶんぽう・どっかい','ちょうかい'][part]:'答對 +1 💧 +2 🪙')+'</p><progress max='+list.length+' value='+index+'></progress><p lang=ja>'+prompts[k]+'</p>'+aid+(stem(x)?'<p class=tile lang=ja>'+stem(x)+'</p>':'')+(x.voice?btn(m?'▶ きく':'▶ 播放日語','listen()','full mint').replace('<button','<button id=listen')+'<small id=notice>'+(m?'いちどだけ きけます。':'可重播')+'</small>':'')+'<div id=ans class=pairs lang=ja>'+chosen.map((a,i)=>btn(x.spoken?['①','②','③'][i]:k===1?a:ruby(a),'pick('+i+')').replace('<button',x.voice?'<button disabled':'<button')).join('')+'</div><div id=why aria-live=polite></div>');if(d?.heard){plays=1;$('listen').disabled=true;$('ans').querySelectorAll('button').forEach(b=>b.disabled=false)}if(log.length>index)feedback(log[index]);checkpoint(false,!!d?.heard)}
 function listen(){if(busy||mode==='mock'&&plays)return;let x=list[index];plays++;$('listen').disabled=true
-audio(x.voice+(x.spoken?chosen.map((a,i)=>'。'+['一番','二番','三番'][i]+'。'+a).join(''):'') ,()=>{$('listen').disabled=mode==='mock';if(log.length>index)return;$('ans').querySelectorAll('button').forEach(b=>b.disabled=false)})}
+audio(x.voice+(x.spoken?chosen.map((a,i)=>'。'+['一番','二番','三番'][i]+'。'+a).join(''):'') ,()=>{if(mode==='mock')checkpoint(false,true);$('listen').disabled=mode==='mock';if(log.length>index)return;$('ans').querySelectorAll('button').forEach(b=>b.disabled=false)})}
 function note({x,a,ok}){return '<p class=tile>'+(ok?'🌷 答對':'再練一次 · '+a)+'\n'+(x.voice?x.voice+'\n':'')+'正解　'+(x.k<2?'<ruby>'+lex[pool[x.k].indexOf(x)][0]+'<rt>'+lex[pool[x.k].indexOf(x)][1]+'</rt></ruby>':ruby(x.o[0]))+'\n'+x.e+'</p>'}
 function remember({x,ok,a}){if(a!=='未作答'&&!book.seen.includes(x.id))book.seen.push(x.id);book.wrong=book.wrong.filter(id=>id!==x.id);if(!ok)book.wrong.push(x.id);else{s.coins+=2;s.water++;s.n++}}
 function pick(i){if(log.length>index||busy||finished)return;if(mode==='mock'&&Date.now()>=deadline){tick();return}
 const x=list[index],a=chosen[i],entry={x,a,ok:a===x.o[0]};log.push(entry)
 if(mode==='mock')return nextQ()
-remember(entry);save();$('ans').querySelectorAll('button').forEach((b,j)=>{b.disabled=true;if(chosen[j]===x.o[0])b.className='mint';else if(i===j)b.className='pink'})
+remember(entry);checkpoint();feedback(entry)}
+function feedback(entry){const x=entry.x,i=chosen.indexOf(entry.a);$('ans').querySelectorAll('button').forEach((b,j)=>{b.disabled=true;if(chosen[j]===x.o[0])b.className='mint';else if(i===j)b.className='pink'})
 $('why').innerHTML=note(entry)+btn(index+1===list.length?'本回成績':'下一題','nextQ()','full mint');$('why').scrollIntoView({block:'nearest'})}
 function nextQ(){if(log.length!==index+1)return;stop();index++;if(index===list.length||mode==='mock'&&group(list[index].k)!==part)transition();else{render();if(mode==='mock'){timer=setInterval(tick,500);tick()}}}
-function transition(){stop();if(index===list.length)return result();view('<h2>おつかれさまでした</h2><p>すこし やすみましょう。</p>'+btn('つぎへ','startPart()','full mint')+btn('やめる','leave()'))}
-function result(){if(finished)return;finished=true;let hit=a=>a.filter(x=>x.ok).length,n=hit(log),html='<h2>答對 '+n+' / '+list.length+' · '+pct(n,list.length)+'%</h2>'
+function transition(){stop();if(index===list.length)return result();checkpoint(true);view('<h2>おつかれさまでした</h2><p>すこし やすみましょう。</p>'+btn('つぎへ','startPart()','full mint')+btn('やめる','leave()'))}
+function result(){if(finished)return;finished=true;delete book.pending;let hit=a=>a.filter(x=>x.ok).length,n=hit(log),html='<h2>答對 '+n+' / '+list.length+' · '+pct(n,list.length)+'%</h2>'
 if(mode==='mock'){log.forEach(remember);let w=hit(log.filter(y=>y.x.k<10)),l=n-w,v=Math.round(w*120/43),u=Math.round(l*60/24),line=new Date().toLocaleDateString('zh-TW')+'　估分 '+(v+u)+'/180 · '+v+'/120 ＋ '+u+'/60'
 book.history.unshift(line);book.history=book.history.slice(0,5);html+='<div class=tile>'+line+'<p>語言知識＋閱讀 '+w+'/43　聽力 '+l+'/24</p>'+(w/43>=.8&&l/24>=.8?'兩區達到本次練習目標 🌸':'先複習下方正確率最低的題型')+'</div><details><summary>練習估分與官方標準</summary>'+rules()+'</details>'}
 save();html+='<p>獲得 '+n+' 滴水</p>'+btn('回自習室','menu()','full mint')
 types.map((t,k)=>({t,k,a:log.filter(y=>y.x.k===k)})).filter(y=>y.a.length).sort((a,b)=>hit(a.a)/a.a.length-hit(b.a)/b.a.length).forEach(({t,k,a})=>html+=btn(t+'　'+hit(a)+' / '+a.length+'　再練 ›','drill('+k+')'))
 html+='<h3>逐題解析</h3>'+log.slice().sort((a,b)=>Number(a.ok)-Number(b.ok)).map(y=>'<details><summary>'+(y.ok?'✓ ':'✗ ')+types[y.x.k]+' · '+y.x.t.slice(0,14)+'</summary><p>'+y.x.t+'</p>'+note(y)+'</details>').join('')+btn('返回','menu()');view(html)}
-function leave(){if(mode!=='mock'||finished||confirm('テストを やめますか。'))menu()}
+function leave(){if(mode!=='mock'||finished||confirm('あとで つづけますか。じかんは とまりません。'))menu()}
 function close(){stop();box.close();home()}
 box.oncancel=e=>{e.preventDefault();if(finished)close();else leave()}
-return {style,guide,say,toggle,open,menu,close,drill,review,mock,startPart,listen,leave,nextQ,pick,intro,test}
+return {style,guide,resume,say,toggle,open,menu,close,drill,review,mock,startPart,listen,leave,nextQ,pick,intro,test}
 })()
 </script></body></html>
