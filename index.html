@@ -4,12 +4,21 @@
 </style></head><body><header><div style="text-align:left"><small>ことば日和　✿</small><h1>日語小日子</h1></div><b id=stats></b></header><div class=row style="margin-top:10px"><button id=choose onclick="choose()"></button><button id=music onclick="s.mute=ac?!s.mute:false;syncMusic();save()">♫ 開音樂</button></div>
 <section><svg viewBox="0 0 360 273"><defs><pattern id=p width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="8" cy="9" r="2" fill="#fff6df"/></pattern></defs><path fill="url(#p)" d="M0 0H360V177H0Z"/><g stroke="#fff9ea" stroke-width="8"><rect x="112" y="20" width="136" height="117" rx="29" fill="#b3dfeb"/><circle cx="215" cy="51" r="14" fill="#fff4ad" stroke="none"/><path fill="#a7c89d" stroke="none" d="M116 90Q155 60 204 111L244 78V131H116Z"/><path d="M180 20V134M112 76H248"/></g><g fill="#c88865"><rect x="98" y="132" width="164" height="9" rx="4"/><rect x="263" y="159" width="82" height="43" rx="8"/><rect x="256" y="153" width="96" height="10" rx="5"/></g><rect x="271" y="170" width="66" height="21" rx="6" fill="#f6c798"/><circle cx="304" cy="180" r="4" fill="#ab6955"/><path stroke="#edb687" stroke-width="2" d="M0 212H360M0 249H360M55 187L10 273M305 187L350 273"/><ellipse cx="181" cy="227" rx="128" ry="30" fill="#fffcdf" stroke="#ec9c9a" stroke-width="6"/><g fill="#7ba883"><ellipse cx="47" cy="136" rx="13" ry="35"/><ellipse cx="28" cy="146" rx="12" ry="26" transform="rotate(-36 28 146)"/><ellipse cx="65" cy="146" rx="12" ry="26" transform="rotate(36 65 146)"/></g><path fill="#fff7e2" d="M16 160H79L70 202H26Z"/><text x="36" y="186" fill="#ed9492">♥</text><path d="M21 0V46M65 0V22" stroke="#cc9775" stroke-width="2"/><text x="9" y="60" font-size="27" fill="#e3a34e">★</text><text x="54" y="37" fill="#d97882" font-size="22">♥</text></svg><span id=item></span>
 <button id=cat aria-label="摸摸奶茶" onclick="pet()"><svg viewBox="0 0 135 125"><g stroke="#784b38" stroke-width="3" fill="#f6bd79"><path id=tail d="M86 99Q130 105 122 72" stroke-width="15" fill="none" stroke-linecap="round"/><ellipse cx="64" cy="87" rx="34" ry="29"/><ellipse cx="64" cy="97" rx="21" ry="18" fill="#fff4dc" stroke="none"/><ellipse cx="44" cy="112" rx="13" ry="8" fill="#fff4dc"/><ellipse cx="84" cy="112" rx="13" ry="8" fill="#fff4dc"/><g id=face><path d="M17 42Q12 -12 43 20Q64 13 85 20Q116 -12 111 42C139 106 -11 106 17 42Z"/><path fill="#ee9583" stroke="none" d="M22 34L23 15L36 25M106 34L105 15L92 25"/><path d="M52 21L55 29M64 19V30M76 21L73 29" stroke="#cb8048" stroke-width="6" stroke-linecap="round"/><ellipse cx="64" cy="68" rx="28" ry="15" stroke="none" fill="#fff4dc"/><g id=eyes fill="#553830"><circle cx="42" cy="59" r="4"/><circle cx="86" cy="59" r="4"/></g><path d="M56 67Q60 74 64 67Q68 74 72 67" fill="none"/><path d="M31 68h5M92 68h5" stroke="#ef9280" stroke-width="7" stroke-linecap="round"/></g></g></svg><span id=pop></span></button><div id=say>おかえり！歡迎回家</div></section>
-<div class=row><button onclick="pet()">♡ 摸摸</button><button id=food onclick="feed()"></button><button onclick="shop()">🪴 布置</button></div><article id=panel></article><small id=warn></small><script>
+<div class=row><button onclick="pet()">♡ 摸摸</button><button id=food onclick="feed()"></button><button onclick="shop()">🪴 布置</button></div><details id=garden style="background:#e5f0d9;border-radius:18px;padding:12px;margin-top:14px"><summary id=gtitle style="font-weight:bold;cursor:pointer"></summary><div id=plot></div></details><article id=panel></article><small id=warn></small><script>
 const $=id=>document.getElementById(id), panel=$('panel'),cat=$('cat'),key='hiyori1'
 let s={coins:10,heart:0,food:1,item:0,owned:[0],done:[],wrong:[],day:'',n:0},timer
 try{Object.assign(s,JSON.parse(localStorage.getItem(key)))}catch{}
 const goods=['🌼 花','🧸 玩偶','💐 花束','🕰️ 時鐘','🎂 蛋糕','🎠 旋轉木馬']
-function save(){
+s.water??=0;s.grow??=0;s.crops??=0
+const stages=['🌰 たね・種子','🌱 め・嫩芽','🌿 は・葉子','🌼 はな・花','🍓 いちご・草莓']
+function gardenWord(){return stages[s.grow].split(' ')[1].split('・')[0]}
+function gardenUI(){
+let i=s.grow
+$('gtitle').textContent='草莓花園　'+stages[i].split(' ')[0]+' '+i+'/4　💧 '+s.water+(i===4?'　可收成':'')
+$('plot').innerHTML='<h2>'+stages[i]+'</h2><progress max=4 value='+i+'></progress><p>答對一題得一滴水 · 已收成 '+s.crops+' 次</p><div class=row><button onclick="speak(gardenWord())">🔊 聽日文</button><button id=tend onclick="tend()" '+(!s.water&&i<4?'disabled style="opacity:.6"':'')+'>'+(i===4?'收成 +3 餵食券':s.water?'澆水一次':'等待水滴')+'</button></div><p>收成後自動播種，多的水滴會保留。</p>'
+}
+function tend(){if(s.grow===4){s.grow=0;s.crops++;s.food+=3;react('love','🍓','收成成功！餵食券 +3')}else if(s.water){s.water--;s.grow++}else return;save()}
+function save(){gardenUI();
 let d=new Date().toDateString();if(s.day!==d){s.day=d;s.n=0}
 $('stats').textContent='Lv.'+(1+Math.floor(s.done.length/10))+'　♥ '+s.heart+'　🪙 '+s.coins
 $('food').textContent='🥣 餵食 '+s.food
@@ -70,11 +79,13 @@ panel.innerHTML='<div class=row><button onclick="home()">‹ 返回</button><b>'
 function voice(){speak(data[q][0])}
 function answer(i){if(locked)return;locked=true;save();count++;let [jp,ans]=data[q],ok=opts[i]===ans
 panel.querySelectorAll('.grid button').forEach((b,j)=>{b.disabled=true;b.className=opts[j]===ans?'good':j===i?'bad':''})
-if(ok){s.coins+=2;s.food++;s.n++;if(!s.done.includes(q))s.done.push(q);s.wrong=s.wrong.filter(x=>x!==q);react('love','✨','すごい！好厲害')}else if(!s.wrong.includes(q))s.wrong.push(q)
-save();$('msg').innerHTML=(ok?'答對了！金幣 +2　餵食券 +1':'再記一次，已收進錯題')+'<br>'+jp+' · '+ans+'<button class=main onclick="next()">'+(count===5?'完成練習':'下一題')+'</button>'}
+if(ok){s.water++;s.coins+=2;s.food++;s.n++;if(!s.done.includes(q))s.done.push(q);s.wrong=s.wrong.filter(x=>x!==q);react('love','✨','すごい！好厲害')}else if(!s.wrong.includes(q))s.wrong.push(q)
+save();$('msg').innerHTML=(ok?'💧 +1　金幣 +2　餵食券 +1':'再記一次，已收進錯題')+'<br>'+jp+' · '+ans+'<button class=main onclick="next()">'+(count===5?'完成練習':'下一題')+'</button>'}
 document.addEventListener('click',e=>{if(!ac&&!s.mute&&s.pal!=null&&!e.target.closest('#music'))syncMusic()})
 draw();save();if(s.pal==null)choose();else home()
 </script></body></html>
+
+
 
 
 
