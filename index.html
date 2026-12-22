@@ -143,7 +143,7 @@ panel.querySelectorAll('.grid button').forEach((b,j)=>{b.disabled=true;b.classNa
 s.misses=s.misses.filter(v=>v!==id)
 if(ok){score++;s.water++}else s.misses.push(id)
 save();pos++;$('feedback').innerHTML='<b>'+(ok?'答對了 💧 +1':'正解：'+ans)+'</b><p>'+a[2]+'</p><button class=main onclick="showQ()">'+(pos===paper.length?'看成績':'下一題')+'</button>'}
-function home(){save();panel.innerHTML=(s.pal==null?'':'<button class=main onclick=feed()>'+pals[s.pal]+'：おなかがすいた！點我點餐</button>')+'<div class=row><b>今日練習　'+s.n+' / 5</b><small>已答對 '+s.done.filter(j=>j>=92).length+' / '+(data.length-92)+'</small></div><progress max=5 value='+s.n+'></progress><div class=grid>'+modes.map((x,i)=>'<button onclick="start('+i+')">'+x+'<br><small>'+(i===3?s.wrong.length+' 題':s.done.filter(j=>j>=92&&data[j][2]===i).length+' / '+[16,16,100][i])+'</small></button>').join('')+'</div><small>選一項開始 · 每回合 5 題</small><button class=main onclick="exam()">N5 原創模擬考 · 9 題</button><p>文字語彙、文法、閱讀各 3 題 · 最佳 '+(s.best||0)+'/9</p>'+retry()+''}
+function home(){save();panel.innerHTML='<button class=main style="background:#dbedce;color:#4d4935" onclick="prep.open()">🌸 N5 自習室 · 14 類練習與全科模考</button>'+(s.pal==null?'':'<button class=main onclick=feed()>'+pals[s.pal]+'：おなかがすいた！點我點餐</button>')+'<div class=row><b>今日練習　'+s.n+' / 5</b><small>已答對 '+s.done.filter(j=>j>=92).length+' / '+(data.length-92)+'</small></div><progress max=5 value='+s.n+'></progress><div class=grid>'+modes.map((x,i)=>'<button onclick="start('+i+')">'+x+'<br><small>'+(i===3?s.wrong.length+' 題':s.done.filter(j=>j>=92&&data[j][2]===i).length+' / '+[16,16,100][i])+'</small></button>').join('')+'</div><small>選一項開始 · 每回合 5 題</small><button class=main onclick="exam()">N5 原創模擬考 · 9 題</button><p>文字語彙、文法、閱讀各 3 題 · 最佳 '+(s.best||0)+'/9</p>'+retry()+''}
 function shop(){panel.innerHTML='<b>小屋展示櫃</b><div class=grid>'+goods.map((x,i)=>'<button onclick="buy('+i+')">'+x+'<br><small>'+(s.item===i?'展示中':s.owned.includes(i)?'換上':'購買 🪙 '+i*5)+'</small></button>').join('')+'</div><button onclick="home()">回到學習</button>'}
 function buy(i){if(!s.owned.includes(i)){if(s.coins<i*5)return react('','','再練習幾題賺金幣吧');s.coins-=i*5;s.owned.push(i)}s.item=i;save();shop()}
 function start(i){mode=i;count=0;next()}
@@ -162,13 +162,370 @@ if(ok){s.water++;s.coins+=2;s.food++;s.n++;if(!s.done.includes(q))s.done.push(q)
 save();$('msg').innerHTML=(ok?'💧 +1　金幣 +2　餵食券 +1':'再記一次，已收進錯題')+'<br>'+(data[q][4]?jp.replace('（　）',ans)+'<p>'+data[q][4]+'</p>':jp+' · '+ans)+'<button class=main onclick="next()">'+(count===5?'完成練習':'下一題')+'</button>'}
 document.addEventListener('click',e=>{if(!ac&&!s.mute&&s.pal!=null&&!e.target.closest('#music'))syncMusic()})
 draw();save();if(s.pal==null)choose();else home()
+</script><style>
+#study{border:0;border-radius:24px;background:#fffbf4;color:#543835;width:min(94vw,460px);max-height:92dvh;padding:18px;box-sizing:border-box;overscroll-behavior:contain;text-align:left}
+#study::backdrop{background:#40233890}#study h2{font-size:21px;margin:14px 0}#study p{line-height:1.65;margin:12px 0;white-space:pre-line}#study .tile{background:#f6ecdf;border-radius:18px;padding:14px;margin:12px 0;overflow-wrap:anywhere}#study button{margin:4px 0;font-size:16px}#study .full{width:100%}#study .pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 9px}#study .mint{background:#dcefdc}#study .pink{background:#ffdcdb}#study .tag{color:#694b40;font-weight:700;font-size:13px}#study progress{width:100%;accent-color:#bc6374}#study small{display:block;line-height:1.55}#study button:disabled{opacity:.7}#study summary{padding:10px 0;cursor:pointer}#study a{color:#8e3954}
+</style>
+<dialog id="study"></dialog><script>
+const prep=(()=>{
+const box=$('study'),types='漢字讀音 正確寫法 語境填空 近義改寫 句子文法 句子排列 文章文法 短篇閱讀 中篇閱讀 資訊查找 任務理解 重點理解 情境表達 即時應答'.split(' '),groups=['文字・語彙','文法・閱讀','聽力'],pool=types.map(()=>[]),byId={},group=k=>k<4?0:k<10?1:2
+const chooseN=(a,n)=>mix(a).slice(0,n)
+function add(k,t,o,e,voice='',spoken=false){
+if(typeof o==='string')o=o.split(' ')
+const id=k+'-'+pool[k].length,x={id,k,t,o,e,voice,spoken};pool[k].push(x);byId[id]=x}
+const lex=`山 やま 山
+川 かわ 河流
+水 みず 水
+火 ひ 火
+木 き 樹
+土 つち 土壤
+空 そら 天空
+雨 あめ 雨
+雪 ゆき 雪
+風 かぜ 風
+海 うみ 海
+花 はな 花
+魚 さかな 魚
+犬 いぬ 狗
+猫 ねこ 貓
+鳥 とり 鳥
+牛 うし 牛
+人 ひと 人
+子供 こども 小孩
+男 おとこ 男性
+女 おんな 女性
+父 ちち 父親
+母 はは 母親
+兄 あに 哥哥
+姉 あね 姊姊
+妹 いもうと 妹妹
+弟 おとうと 弟弟
+家族 かぞく 家人
+友達 ともだち 朋友
+先生 せんせい 老師
+学生 がくせい 學生
+学校 がっこう 學校
+大学 だいがく 大學
+会社 かいしゃ 公司
+仕事 しごと 工作
+病院 びょういん 醫院
+銀行 ぎんこう 銀行
+駅 えき 車站
+公園 こうえん 公園
+店 みせ 店家
+道 みち 道路
+町 まち 城鎮
+国 くに 國家
+外国 がいこく 外國
+日本語 にほんご 日文
+英語 えいご 英文
+電車 でんしゃ 電車
+自転車 じてんしゃ 腳踏車
+車 くるま 汽車
+飛行機 ひこうき 飛機
+地下鉄 ちかてつ 地鐵
+電話 でんわ 電話
+電気 でんき 電力
+新聞 しんぶん 報紙
+手紙 てがみ 信
+写真 しゃしん 照片
+映画 えいが 電影
+音楽 おんがく 音樂
+本 ほん 書
+辞書 じしょ 字典
+名前 なまえ 名字
+天気 てんき 天氣
+時間 じかん 時間
+時計 とけい 時鐘
+午前 ごぜん 上午
+午後 ごご 下午
+毎日 まいにち 每天
+毎朝 まいあさ 每天早上
+先週 せんしゅう 上週
+今週 こんしゅう 本週
+来週 らいしゅう 下週
+去年 きょねん 去年
+今年 ことし 今年
+来年 らいねん 明年
+月曜日 げつようび 星期一
+火曜日 かようび 星期二
+水曜日 すいようび 星期三
+木曜日 もくようび 星期四
+金曜日 きんようび 星期五
+土曜日 どようび 星期六
+日曜日 にちようび 星期日
+朝 あさ 早上
+昼 ひる 中午
+夜 よる 夜晚
+春 はる 春
+夏 なつ 夏
+秋 あき 秋
+冬 ふゆ 冬
+東 ひがし 東
+西 にし 西
+南 みなみ 南
+北 きた 北
+右 みぎ 右
+左 ひだり 左
+上 うえ 上面
+下 した 下面
+前 まえ 前面
+後ろ うしろ 後面
+中 なか 裡面
+外 そと 外面
+入口 いりぐち 入口
+出口 でぐち 出口
+部屋 へや 房間
+机 つくえ 桌子
+窓 まど 窗戶
+服 ふく 衣服
+靴 くつ 鞋子
+傘 かさ 雨傘
+料理 りょうり 料理
+野菜 やさい 蔬菜
+果物 くだもの 水果
+牛乳 ぎゅうにゅう 牛奶
+卵 たまご 雞蛋
+肉 にく 肉
+顔 かお 臉
+耳 みみ 耳朵
+口 くち 嘴巴
+目 め 眼睛
+手 て 手
+足 あし 腳
+頭 あたま 頭
+体 からだ 身體
+白い しろい 白色的
+赤い あかい 紅色的
+青い あおい 藍色的
+黒い くろい 黑色的
+新しい あたらしい 新的
+古い ふるい 舊的
+小さい ちいさい 小的
+大きい おおきい 大的
+安い やすい 便宜的
+高い たかい 高的、貴的
+長い ながい 長的
+短い みじかい 短的
+多い おおい 多的
+少ない すくない 少的
+暑い あつい 炎熱的
+寒い さむい 寒冷的
+楽しい たのしい 愉快的
+難しい むずかしい 困難的
+忙しい いそがしい 忙碌的
+早い はやい 早的
+遅い おそい 晚的、慢的
+近い ちかい 近的
+遠い とおい 遠的
+行く いく 去
+来る くる 來
+帰る かえる 回去
+見る みる 看
+聞く きく 聽、問
+読む よむ 讀
+書く かく 寫
+話す はなす 說話
+食べる たべる 吃
+飲む のむ 喝
+買う かう 買
+会う あう 見面
+休む やすむ 休息
+起きる おきる 起床
+寝る ねる 睡覺
+歩く あるく 走路
+走る はしる 跑步
+泳ぐ およぐ 游泳
+待つ まつ 等待
+立つ たつ 站立
+入る はいる 進入
+出る でる 出去
+開ける あける 打開
+閉める しめる 關閉
+教える おしえる 教
+習う ならう 學習
+作る つくる 製作
+洗う あらう 洗
+遊ぶ あそぶ 玩
+持つ もつ 拿
+使う つかう 使用
+売る うる 賣
+乗る のる 搭乘
+降りる おりる 下車
+着る きる 穿上衣
+切る きる 切
+貸す かす 借出
+借りる かりる 借入
+旅行 りょこう 旅行
+図書館 としょかん 圖書館
+郵便局 ゆうびんきょく 郵局
+教室 きょうしつ 教室
+宿題 しゅくだい 作業
+勉強 べんきょう 讀書
+試験 しけん 考試
+質問 しつもん 問題
+答え こたえ 答案
+切符 きっぷ 車票
+買い物 かいもの 購物
+誕生日 たんじょうび 生日
+一人 ひとり 一個人
+二人 ふたり 兩個人
+二日 ふつか 二號、兩天
+三日 みっか 三號、三天
+四日 よっか 四號、四天
+五日 いつか 五號、五天
+六日 むいか 六號、六天
+七日 なのか 七號、七天
+八日 ようか 八號、八天
+九日 ここのか 九號、九天
+十日 とおか 十號、十天
+二十日 はつか 二十號、二十天`.split('\n').map(x=>x.split(' '))
+lex.forEach(([w,r,m],i)=>{
+let rank=x=>Math.abs(x[1].length-r.length)*2+(x[1][0]===r[0]?-3:0)+(x[1].slice(-1)===r.slice(-1)?-2:0)+Math.abs(i-lex.indexOf(x))/100,rest=lex.filter(x=>x[1]!==r).sort((a,b)=>rank(a)-rank(b)),d=[...new Map(rest.map(x=>[x[1],x])).values()].slice(0,14),e=w+'（'+r+'）· '+m
+add(0,'「'+w+'」の読み方は？',[r,...d.slice(0,3).map(x=>x[1])],e)
+add(1,'「'+r+'」の書き方は？（'+m+'）',[w,...d.slice(0,3).map(x=>x[0])],e)
+})
+lessons.forEach(([t,a,k,o,e],i)=>add(i<16?2:4,t,o,e))
+bank.slice(10,20).forEach(([t,o,e])=>add(4,t,o,e))
+function lines(k,str){str.trim().split('\n').forEach(l=>add(k,...l.split('|')))}
+lines(3,`「おととい」学校へ行きました。|きのうの前の日 きのう あしたの次の日 来週|おととい是前天。
+「あさって」会います。|あしたの次の日 あした きのうの前の日 先週|あさって是後天。
+この店は「安くない」です。|値段が高い 値段が低い 小さい 近い|價格不便宜，最接近價格高。
+「毎晩」本を読みます。|毎日夜に 毎日朝に 日曜日だけ 一年に一回|晩是晚上。
+「もう一度」言ってください。|もう一回 一人で すぐに 初めて|一度與一回都表示一次。
+駅は家から「近い」です。|遠くない 広くない 新しくない 大きくない|近與遠相反。
+「一時間」待ちました。|六十分 十分 三十分 九十分|一小時等於六十分鐘。
+「父と母」は家にいます。|両親 兄弟 子供 友達|両親指雙親。
+「昼ごはん」を食べます。|昼に食事をします 夜に寝ます 朝に食べます 昼に休みます|昼ごはん指午餐。
+「先月」日本へ行きました。|今月の前の月 今月の次の月 去年 来年|先月指上個月。`)
+for(const l of `私は|毎朝 七時 に 起きます
+この本は|友達 から 借りた 本です
+日曜日に|母 と 買い物に 行きます
+机の|上 に 本が あります
+あの人は|私 の 日本語の 先生です
+妹は|ピアノ を 弾くのが 好きです
+ここで|写真 を 撮っても いいですか
+これは|昨日 私が 買った 靴です
+私は|日本 へ 行きたい です
+駅から|学校 まで 歩いて ください
+田中さんは|今 電話で 話して います
+朝ごはんを|食べる 前 に 手を洗います`.split('\n')){
+let [p,r]=l.split('|'),a=r.split(' '),j=pool[5].length%4
+add(5,'排列四個片段，選出 ★ 的位置。\n'+p+' '+a.map((_,i)=>i===j?'★':'＿').join(' '),[a[j],...a.filter((_,i)=>i!==j)],p+a.join('')+'。')}
+lines(6,`きのうは雨でした。（　）、公園へ行きませんでした。|だから でも それとも では|因為下雨，所以沒去，用だから。
+この部屋は小さいです。（　）、とても明るいです。|でも だから それとも いつ|前後轉折，雖小卻明亮。
+駅の前に新しい店ができました。（　）店でパンを買いました。|その どの 何の だれ|その承接前文那間店。
+朝、顔を洗います。（　）、朝ごはんを食べます。|それから しかし それとも どうして|それから表示接著做。
+コーヒーにしますか。（　）、お茶にしますか。|それとも だから そして それからも|兩者擇一的問句用それとも。
+私は学生です。妹（　）学生です。|も を へ で|兩人身分相同，用も表示也。
+今日はとても寒いです。（　）、上着を着てください。|ですから それとも どちら 何が|後句是根據天氣給的建議。
+父は毎朝六時に起きます。私（　）六時に起きます。二人で散歩します。|も の へ を|前後起床時間相同，用も。`)
+lines(7,`山田さんへ。今日の授業は二階の教室ではありません。三階の教室に来てください。本は教室にありますから、ノートだけ持ってきてください。何を持っていきますか。|ノートだけ 本だけ 本とノート 何も持たない|だけ表示只需要筆記本。
+明日は友達の誕生日です。友達は花が好きです。でも、花はお姉さんが買います。私はケーキを作ります。私は何をしますか。|ケーキを作る 花を買う ケーキを買う 花を作る|看清主語，買花的是姊姊。
+今日は電車が止まっています。会社は家から遠いので、バスで行きます。いつもは電車で行きます。今日は何で行きますか。|バス 電車 自転車 歩いて|今天電車停駛，改搭公車。
+日曜日は朝から雨でした。テニスができなかったので、うちで映画を見ました。なぜテニスをしませんでしたか。|雨だったから 暑かったから 仕事だったから 病気だったから|下雨導致無法打球。
+母は魚が好きですが、私は肉が好きです。今日は母の誕生日ですから、魚を買いました。だれのために買いましたか。|母 自分 友達 父|今天是母親生日，買她愛吃的魚。
+今週の土曜日に部屋を掃除します。日曜日に友達が遊びに来ますから。友達はいつ来ますか。|日曜日 土曜日 金曜日 月曜日|星期六打掃，星期日朋友來。`)
+function passage(k,t,qs){for(let row of qs.split('|')){let [q,o,e]=row.split('/');add(k,t+'\n\n'+q,o,e)}}
+passage(8,'私は先月から日本語を勉強しています。月曜日と木曜日の夜、仕事のあとで学校へ行きます。会社から学校までは歩いて十分です。授業は七時から九時までです。家に帰ると、もう十時です。とても疲れていますから、宿題は次の日の朝、会社へ行く前にします。土曜日は学校へ行きません。図書館で友達と日本語の本を読みます。','学校で週に何回勉強しますか。/二回 一回 三回 四回/月、木兩天上課。|いつ宿題をしますか。/次の日の朝 授業の前の夜 土曜日の夜 授業中/回家太累，隔天早上才寫。|土曜日はどこで本を読みますか。/図書館 会社 学校 駅/末句交代地點。')
+passage(8,'先週の日曜日、家族で海へ行きました。朝八時に車で家を出て、十時に着きました。弟はすぐ海に入りました。私も泳ぎたかったですが、水が冷たかったので、犬と海の近くを歩きました。昼は母が作ったおにぎりを食べました。午後から雨が降りましたから、三時に帰りました。今度は暑い日に行きたいです。','どうして私は泳ぎませんでしたか。/水が冷たかったから 犬がいなかったから 車がなかったから 朝から雨だったから/冷たかったので指出原因。|海までどのぐらいかかりましたか。/二時間 一時間 三時間 十時間/八點出發，十點抵達。|だれがおにぎりを作りましたか。/母 弟 私 父/母が作った修飾飯糰。')
+passage(8,'家の近くに小さいパン屋があります。朝七時に開いて、夕方五時に閉まります。日曜日は休みです。私はいつも土曜日に朝ごはんを買いに行きます。昨日は起きるのが遅くて、十時に行きました。好きなりんごのパンはもうありませんでした。店の人は「九時までに来てください」と言いました。来週は早く起きます。','来週、どうして早く起きますか。/好きなパンを買いたいから 店で働くから 学校に行くから 店が休みだから/想在九點前買到蘋果麵包。|昨日は何時に店へ行きましたか。/十時 七時 九時 五時/區分到店時間與營業時間。')
+passage(9,'市民プール\n月・水・金　10時〜18時\n土・日　9時〜20時\n火・木　休み\n大人 500円　子供 200円','夜七時に泳げる日はどれですか。/土曜日 月曜日 火曜日 金曜日/週六營業到晚上八點。|大人一人と子供二人でいくらですか。/900円 700円 1200円 500円/500＋200×2。')
+passage(9,'駅から空港までのバス\n駅発 → 空港着\n8:10 → 9:00\n8:40 → 9:30\n9:10 → 10:00\n9:40 → 10:30','9時45分までに空港に着きたいです。いちばん遅いバスは？/8:40 8:10 9:10 9:40/九點半抵達是期限內最晚的一班。|10時に空港に着くバスは何時に出ますか。/9:10 8:10 8:40 9:40/由抵達時間往左找。')
+passage(9,'昼のメニュー\nカレー 600円　そば 450円\nお茶 無料　ジュース 150円\n持ち帰りはカレーだけです。','持って帰れる食べ物は？/カレー そば おにぎり パン/持ち帰り指外帶。|そばとお茶はいくらですか。/450円 600円 750円 150円/茶免費。')
+for(const row of `駅の前で会いましょう。あ、雨ですね。やっぱり駅の中にしましょう。|どこで会いますか。|駅の中 駅の前 公園 店|やっぱり之後改到車站內。
+机の上に本とペンがあります。ペンだけ持ってきてください。|何を持っていきますか。|ペン 本 両方 紙|ペンだけ是只拿筆。
+まず手を洗ってください。それから、ここに座ってください。|最初に何をしますか。|手を洗う 座る 食べる 立つ|まず指第一步。
+今日は掃除をしなくてもいいです。窓だけ閉めてください。|何をしますか。|窓を閉める 掃除する 窓を開ける 本を読む|しなくてもいい表示不必做。
+牛乳はまだあります。卵がありませんから、買ってきてください。|何を買いますか。|卵 牛乳 肉 魚|牛奶還有，缺雞蛋。
+青い紙に名前を書いてください。白い紙には何も書かないでください。|どの紙に書きますか。|青い紙 白い紙 赤い紙 黒い紙|白紙不要寫。
+この道をまっすぐ行って、銀行の前で右に曲がってください。|銀行の前でどうしますか。|右に曲がる 左に曲がる 戻る 止まる|右に曲がる是右轉。
+本を読んでから、質問に答えてください。|まず何をしますか。|本を読む 質問する 答える 帰る|てから前面的動作先做。`.split('\n')){let [v,q,o,e]=row.split('|');add(10,'聽指示，選出要做的事。',o,e,v+q)}
+for(const row of `いつもは七時に起きます。今日は六時半に起きました。今日は何時に起きましたか。|六時半 七時 七時半 六時|注意今日は。
+姉は赤い車を買いました。兄の車は白いです。お姉さんの車は何色ですか。|赤 白 青 黒|問的是姊姊。
+りんごを五つ買って、二つ食べました。今、いくつありますか。|三つ 二つ 五つ 四つ|買五個，吃掉兩個。
+今日は水曜日です。試験はあさってです。試験は何曜日ですか。|金曜日 木曜日 水曜日 土曜日|星期三的後天是星期五。
+私は毎日自転車で会社に行きます。雨の日はバスです。雨の日は何で会社に行きますか。|バス 自転車 電車 車|雨天改搭公車。
+教室に学生が八人と先生が一人います。学生は何人ですか。|八人 九人 一人 七人|只計算學生。
+父はコーヒーを飲みますが、母はお茶を飲みます。お母さんは何を飲みますか。|お茶 水 コーヒー 牛乳|母親喝茶。
+会議は二時からです。三時半に終わります。何時に始まりますか。|二時 三時 三時半 二時半|から表示開始。`.split('\n')){let [v,o,e]=row.split('|');add(11,'聽內容和問題，選出答案。',o,e,v)}
+function oral(k,raw){for(let row of raw.split('\n')){let [v,o,e]=row.split('|');add(k,k===12?v:'聽問句，選出合適的回應。',o.split('/'),e,k===12?'何と言いますか。':v,true)}}
+oral(12,`🍱 要開動了，對大家說什麼？|いただきます/ごちそうさまでした/ただいま|用餐前說いただきます。
+🏠 回到自己家，進門時說什麼？|ただいま/おかえりなさい/いってきます|回家的人說ただいま。
+🌙 準備就寢，向家人道晚安。|おやすみなさい/おはようございます/いらっしゃいませ|睡前說おやすみなさい。
+🛍️ 想知道商品價格，怎麼問？|これはいくらですか/今何時ですか/どなたですか|いくら詢問價格。
+✏️ 想請同學借筆給你。|ペンを貸してください/ペンを返します/ペンを貸します|請對方借出用貸してください。
+🚪 要出門了，對留在家的家人說什麼？|いってきます/いってらっしゃい/おかえりなさい|離家的人說いってきます。
+🎂 朋友生日，祝福他。|お誕生日おめでとう/お大事に/お待たせしました|おめでとう是祝賀。
+🙇 不小心踩到別人的腳。|すみません/お久しぶりです/どういたしまして|すみません可以用來道歉。`)
+oral(13,`どうもありがとうございます。|どういたしまして/おやすみなさい/いただきます|回答謝謝時說不客氣。
+お元気ですか。|はい、元気です/いいえ、犬です/はい、月曜日です|問候近況。
+明日いっしょに映画を見ませんか。|いいですね、行きましょう/映画館の前です/二枚です|ませんか是在邀請。
+お名前は何ですか。|田中です/八時です/千円です|詢問姓名。
+どこから来ましたか。|台湾から来ました/三時に来ました/一人で来ました|どこから問出發地。
+今、何時ですか。|九時です/九人です/九枚です|何時問時間。
+これはだれの傘ですか。|私のです/雨です/駅です|だれの問物品歸屬。
+お茶をどうぞ。|ありがとうございます/ごめんください/いってきます|接受招待時道謝。
+どのくらいかかりますか。|十分ぐらいです/二人です/赤いです|詢問所需時間。
+昨日は何をしましたか。|本を読みました/明日です/寒いです|回答過去做的事情。
+ただいま。|おかえりなさい/いってらっしゃい/おはようございます|迎接回家的人。
+すみません、駅はどこですか。|あの店のとなりです/十時です/いい天気です|地點問題用位置回答。`)
+for(let [item,p] of [['パン',120],['りんご',80],['ケーキ',350],['おにぎり',130],['サンドイッチ',250],['みかん',60]]){
+for(let n of [2,3]){
+const qty=n===2?'二つ':'三つ'
+add(11,'聽購物對話，算出總價。',[p*n,p,p*n+100,p*(n+1)+50].map(a=>a+'円'),'單價 '+p+' 円，買 '+n+' 個。',item+'は一つ'+p+'円です。では、'+qty+'ください。全部でいくらですか。')
+}}
+for(let [a,b] of [['窓','ドア'],['本','ノート'],['かばん','傘'],['牛乳','お茶'],['辞書','新聞'],['鉛筆','ペン']]){
+for(let [x,y] of [[a,b],[b,a]]){
+const u=a==='窓'?'閉めて':'持ってきて',v=a==='窓'?'閉めないで':'持ってこないで'
+add(10,'聽指示，選出要處理的物品。',[x,y,'両方','どちらも不要'],y+' 不需要，聽清楚否定句。',y+'は'+v+'ください。'+x+'だけ'+u+'ください。何を'+(a==='窓'?'閉めますか。':'持っていきますか。'))
+}}
+const plan=[7,5,6,3,9,4,4,3,1,1,7,6,4,7],limits=[20,40,30]
+const book=s.prep1??={wrong:[],seen:[],history:[]}
+let list,index,mode,chosen,deadline,timer,plays,busy=false,log,part,token=0,finished=false
+const btn=(label,fn,c='full')=>'<button class="'+c+'" onclick="prep.'+fn+'">'+label+'</button>',pct=(n,d)=>d?Math.round(100*n/d):0
+function stop(){clearInterval(timer);token++;busy=false;if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel()}
+function view(t){box.innerHTML=t;box.scrollTop=0}
+function open(){if(!box.open)box.showModal();menu()}
+function menu(){stop();finished=true
+let html='<div class=row><b>🌸 N5 自習室</b>'+btn('回小屋','close()','')+'</div><h2>今天想加強什麼？</h2><small>原創練習 · 已作答 '+book.seen.length+' / '+Object.keys(byId).length+' 題 · 待複習 '+book.wrong.length+' 題</small>'+btn('⏱ 全科模考 · 67 題 / 90 分鐘','intro()','full mint')+btn('🔊 試聽日語語音','test()')+'<small id=notice>聽力使用裝置日語合成語音，請先確認聽得見。</small>'
+if(book.wrong.length)html+=btn('訂正錯題 · 每回最多 10 題','review()','full pink')
+groups.forEach((g,j)=>{html+='<h3>'+g+' · '+limits[j]+' 分</h3><div class=pairs>';types.forEach((t,k)=>{if(group(k)===j)html+=btn(t+'<small>完成 '+pool[k].filter(x=>book.seen.includes(x.id)).length+' / '+pool[k].length+'</small>','drill('+k+')')});html+='</div>'})
+html+='<h3>最近模考</h3>'+ (book.history.map(x=>'<p>'+x+'</p>').join('')||'<small>完成整套後會保留最近五次成績。</small>')+'<details><summary>計分與備考建議</summary>'+rules()+'</details>';view(html)}
+function rules(){return '<p>正式 N5 採尺度得點。總分至少 80/180，語言知識與閱讀至少 38/120，聽力至少 19/60，缺考任一科不能合格。</p><p>本工具依答對比例換算，前兩科合計 答對數 ÷ 43 × 120，聽力答對數 ÷ 24 × 60，各自四捨五入。未答算錯。建議連續三次兩區各達 80%，再用官方例題與真人錄音交叉檢驗。這是自訂目標，非合格預測。</p><a target="_blank" rel="noopener" href="https://www.jlpt.jp/e/samples/sampleindex.html">JLPT 官方練習題 ↗</a>'}
+function intro(){view('<h2>模考前先試聽</h2><p>文字語彙 21 題 · 20 分鐘\n文法閱讀 22 題 · 40 分鐘\n聽力 24 題 · 30 分鐘</p><p>各科獨立計時。時間到自動收卷，下一科手動開始。聽力每題播放一次，全部完成後顯示解析。離開或重整會放棄本次模考。</p>'+btn('🔊 試聽','test()')+'<small id=notice>確認能聽見日語後再開始。</small>'+btn('開始模考','mock()','full mint')+btn('返回','menu()')+rules())}
+function audio(t,cb){if(busy)return;const id=++token;let notice=$('notice')
+function fail(){if(id!==token)return;busy=false;plays=0;notice.textContent='無法播放。請開啟裝置日語語音或換瀏覽器後重試。';if($('listen'))$('listen').disabled=false}
+try{let u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.91;busy=true;notice.textContent='播放中…';u.onend=()=>{if(token!==id)return;busy=false;notice.textContent='播放完畢';if(cb)cb()};u.onerror=fail;speechSynthesis.speak(u)}catch{fail()}}
+function test(){audio('こんにちは。今日はいい天気ですね。')}
+function drill(k){let a=mix(pool[k]).sort((a,b)=>Number(book.seen.includes(a.id))-Number(book.seen.includes(b.id)));begin(a.slice(0,5),'practice')}
+function review(){begin(chooseN(book.wrong,10).map(id=>byId[id]),'review')}
+function mock(){let a=pool.flatMap((p,i)=>{if(i===10||i===11)return [...chooseN(p.slice(0,8),plan[i]-2),...chooseN(p.slice(8),2)];return chooseN(p,plan[i])});let r=new Set(a.filter(x=>x.k===0).map(x=>x.e));a.splice(7,5,...chooseN(pool[1].filter(x=>!r.has(x.e)),5));begin(a,'mock')}
+function begin(a,m){stop();list=a;mode=m;index=0;log=[];finished=false;startPart()}
+function startPart(){stop();part=group(list[index].k);deadline=Date.now()+limits[part]*60000;render();if(mode==='mock'){timer=setInterval(tick,500);tick()}}
+function tick(){const rem=Math.ceil((deadline-Date.now())/1000);if(rem<=0){while(index<list.length&&group(list[index].k)===part)log.push({x:list[index++],a:'未作答',ok:false});transition();return}if($('clock'))$('clock').textContent=Math.floor(rem/60)+':'+String(rem%60).padStart(2,'0')}
+function render(){const x=list[index];chosen=mix(x.o);plays=0
+view('<div class=row>'+btn('退出','leave()','')+'<b>'+types[x.k]+'</b><b id=clock></b></div><p>'+(index+1)+' / '+list.length+'　'+(mode==='mock'?groups[part]: '答對 +1 💧')+'</p><progress max='+list.length+' value='+index+'></progress><p class=tile lang=ja>'+ (x.k===3?'選出與「 」意思最接近的選項。\n':'')+x.t+'</p>'+(x.voice?btn('▶ 播放日語','listen()','full mint').replace('<button','<button id=listen')+'<small id=notice>'+(x.spoken?'答案也會唸出，請選編號。':'')+(mode==='mock'?'只播一次':'可重播')+'</small>':'')+'<div id=ans class=pairs>'+chosen.map((a,i)=>btn(x.spoken?['①','②','③'][i]:a,'pick('+i+')').replace('<button',x.voice?'<button disabled':'<button')).join('')+'</div><div id=why aria-live=polite></div>')}
+function listen(){if(busy||mode==='mock'&&plays)return;let x=list[index];plays++;$('listen').disabled=true
+audio(x.voice+(x.spoken?chosen.map((a,i)=>'。'+['一番','二番','三番'][i]+'。'+a).join(''):'') ,()=>{$('listen').disabled=mode==='mock';if(log.length>index)return;$('ans').querySelectorAll('button').forEach(b=>b.disabled=false)})}
+function note({x,a,ok}){return '<p class=tile>'+(ok?'🌷 答對':'再練一次 · '+a)+'\n'+(x.voice?x.voice+'\n':'')+'正解　'+x.o[0]+'\n'+x.e+'</p>'}
+function remember({x,ok,a}){if(a!=='未作答'&&!book.seen.includes(x.id))book.seen.push(x.id);book.wrong=book.wrong.filter(id=>id!==x.id);if(!ok)book.wrong.push(x.id);else{s.water++;s.n++}}
+function pick(i){if(log.length>index||busy||finished)return;if(mode==='mock'&&Date.now()>=deadline){tick();return}
+const x=list[index],a=chosen[i],entry={x,a,ok:a===x.o[0]};log.push(entry)
+if(mode==='mock')return nextQ()
+remember(entry);save();$('ans').querySelectorAll('button').forEach((b,j)=>{b.disabled=true;if(chosen[j]===x.o[0])b.className='mint';else if(i===j)b.className='pink'})
+$('why').innerHTML=note(entry)+btn(index+1===list.length?'本回成績':'下一題','nextQ()','full mint');$('why').scrollIntoView({block:'nearest'})}
+function nextQ(){if(log.length!==index+1)return;stop();index++;if(index===list.length||mode==='mock'&&group(list[index].k)!==part)transition();else{render();if(mode==='mock'){timer=setInterval(tick,500);tick()}}}
+function transition(){stop();if(index===list.length)return result();view('<h2>本節已交卷</h2><p>休息一下，準備好再開始下一節。</p>'+btn('開始 '+groups[part+1],'startPart()','full mint')+btn('離開模考','leave()'))}
+function result(){if(finished)return;finished=true;let hit=a=>a.filter(x=>x.ok).length,n=hit(log),html='<h2>答對 '+n+' / '+list.length+' · '+pct(n,list.length)+'%</h2>'
+if(mode==='mock'){log.forEach(remember);let w=hit(log.filter(y=>y.x.k<10)),l=n-w,v=Math.round(w*120/43),u=Math.round(l*60/24),line=new Date().toLocaleDateString('zh-TW')+'　估分 '+(v+u)+'/180 · '+v+'/120 ＋ '+u+'/60'
+book.history.unshift(line);book.history=book.history.slice(0,5);html+='<div class=tile>'+line+'<p>語言知識＋閱讀 '+w+'/43　聽力 '+l+'/24</p>'+(w/43>=.8&&l/24>=.8?'兩區達到本次練習目標 🌸':'先複習下方正確率最低的題型')+'</div><details><summary>練習估分與官方標準</summary>'+rules()+'</details>'}
+save();html+='<p>獲得 '+n+' 滴水</p>'+btn('回自習室','menu()','full mint')
+types.map((t,k)=>({t,k,a:log.filter(y=>y.x.k===k)})).filter(y=>y.a.length).sort((a,b)=>hit(a.a)/a.a.length-hit(b.a)/b.a.length).forEach(({t,k,a})=>html+=btn(t+'　'+hit(a)+' / '+a.length+'　再練 ›','drill('+k+')'))
+html+='<h3>逐題解析</h3>'+log.slice().sort((a,b)=>Number(a.ok)-Number(b.ok)).map(y=>'<details><summary>'+(y.ok?'✓ ':'✗ ')+types[y.x.k]+' · '+y.x.t.slice(0,14)+'</summary><p>'+y.x.t+'</p>'+note(y)+'</details>').join('')+btn('返回','menu()');view(html)}
+function leave(){if(mode!=='mock'||finished||confirm('放棄本次模考？本次不會計分。'))menu()}
+function close(){stop();box.close();home()}
+box.oncancel=e=>{e.preventDefault();if(finished)close();else leave()}
+return {open,menu,close,drill,review,mock,startPart,listen,leave,nextQ,pick,intro,test}
+})()
 </script></body></html>
-
-
-
-
-
-
-
-
-
