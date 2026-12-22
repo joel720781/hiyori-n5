@@ -64,7 +64,41 @@ setInterval(()=>{if(!cat.className&&!matchMedia('(prefers-reduced-motion: reduce
 const hira='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん',rom='a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n'.split(' ')
 let data=[...[0,96].flatMap((d,k)=>[...hira].map((x,i)=>[String.fromCharCode(x.charCodeAt(0)+d),rom[i],k])),
 ...'ねこ貓 いぬ狗 うさぎ兔子 とり鳥 さかな魚 うま馬 うし牛 ぶた豬 ぞう大象 くま熊 りんご蘋果 みかん橘子 いちご草莓 みず水 おちゃ茶 ごはん飯 パン麵包 たまご雞蛋 にく肉 やさい蔬菜 いえ家 へや房間 まど窗戶 つくえ桌子 いす椅子 かぎ鑰匙 ほん書 かばん包包 とけい時鐘 かさ雨傘 あさ早晨 ひる中午 よる晚上 きょう今天 あした明天 きのう昨天 まいにち每天 いま現在 じかん時間 あさって後天 はは母親 ちち父親 あに哥哥 あね姊姊 おとうと弟弟 いもうと妹妹 ともだち朋友 せんせい老師 がくせい學生 こども孩子 がっこう學校 えき車站 みせ商店 こうえん公園 びょういん醫院 ぎんこう銀行 くるま汽車 でんしゃ電車 じてんしゃ腳踏車 バス公車 はな花 き樹 やま山 かわ河 うみ海 そら天空 あめ雨 ゆき雪 かぜ風 てんき天氣 あかい紅色的 あおい藍色的 しろい白色的 くろい黑色的 おおきい大的 ちいさい小的 かわいい可愛的 おいしい好吃的 たのしい開心的 やすい便宜的 たべる吃 のむ喝 みる看 きく聽 よむ讀 かく寫 はなす說話 いく去 くる來 かえる回家 ねる睡覺 おきる起床 あそぶ玩 まつ等待 かう買 あるく走路 はしる跑步 およぐ游泳 あう見面 やすむ休息'.split(' ').map(x=>[...x.match(/^([^一-龥]+)(.+)$/).slice(1),2])]
-let modes=['平假名','片假名','生活單字','錯題複習'],mode,q,opts,locked,count
+const lessons=`友達（　）いっしょに帰ります。|と を が で|和某人一起用「といっしょに」。
+この電車は東京（　）大阪まで行きます。|から に を が|起點用から，終點用まで。
+はし（　）ごはんを食べます。|で に を へ|工具或手段用で。
+日本語の本を三（　）買いました。|冊 枚 台 匹|書籍用冊來數。
+猫が二（　）います。|匹 冊 台 杯|小動物用匹，二匹讀にひき。
+コーヒーを一（　）ください。|杯 台 冊 匹|飲料用杯，一杯讀いっぱい。
+車が二（　）あります。|台 枚 冊 匹|車輛用台。
+紙を五（　）ください。|枚 匹 台 冊|薄而平的東西用枚。
+のどがかわきました。水を（　）。|飲みます 読みます 書きます 聞きます|口渴了，喝水用水を飲む。
+朝、顔を（　）。|洗います 読みます 歩きます 降ります|洗臉用顔を洗う。
+毎晩、音楽を（　）。|聞きます 着ます 泳ぎます 消えます|聽音樂用音楽を聞く。
+駅で電車に（　）。|乗ります 降ります 歩きます 帰ります|搭車用に乗る，下車用を降りる。
+毎日、歯を（　）。|みがきます あびます ふります すわります|刷牙用歯をみがく。
+今、雨が（　）います。|降って 飲んで 買って 泳いで|下雨用雨が降る。
+このりんごは一つ（　）ですか。百円です。|いくら いつ だれ どこ|問價錢用いくら。
+（　）に住んでいますか。京都です。|どこ だれ いくら なぜ|詢問居住地用どこ。
+私は毎日、日本語を（　）います。|勉強して 勉強する 勉強し 勉強した|て形接います可表示持續的習慣。
+ここで写真を（　）もいいですか。|撮って 撮る 撮った 撮り|て形加もいいですか表示詢問許可。
+ここでたばこを（　）はいけません。|吸って 吸う 吸い 吸った|て形加はいけません表示禁止。
+窓を（　）でください。|開けない 開けます 開ける 開けた|ない形加でください表示請不要做。
+日曜日に映画を（　）に行きます。|見 見る 見て 見た|去做某事用動詞ます形去掉ます，再加に行く。
+私は日本へ（　）たいです。|行き 行く 行って 行った|行きます去掉ます接たい，表示想去。
+このかばんは（　）ないです。|高く 高い 高かった 高くて|い形容詞否定把い改成く，再接ない。
+昨日の旅行はとても（　）です。|楽しかった 楽しいかった 楽しくて 楽しな|い形容詞過去肯定去い加かった。
+この部屋は（　）ありません。|静かでは 静かく 静かな 静かだ|な形容詞的禮貌否定用ではありません。
+（　）本は私のです。|この これ ここ こちら|直接修飾名詞用この。
+（　）は私の本です。|これ この どの あの|これ可單獨指這個東西。
+ごはんを（　）前に、手を洗います。|食べる 食べた 食べて 食べます|動作之前用動詞原形加前に。
+宿題を（　）あとで、遊びます。|した する して します|動作之後用た形加あとで。
+私は魚が（　）です。|好き 好きな 好きに 好きだ|喜歡某物用名詞加が好きです。
+この店は（　）、安いです。|おいしくて おいしいと おいしいで おいしな|並列兩個特點，前面的い形容詞去い加くて。
+私は朝ごはんを（　）から、学校へ行きます。|食べて 食べたで 食べますに 食べな|て形加から表示先做完前面的動作。`.split('\n').map((r,i)=>{let [t,o,e]=r.split('|'),a=o.split(' ');return [t,a[0],i<16?0:1,a,e]})
+data.push(...lessons)
+s.wrong=s.wrong.filter(i=>i>=92)
+let modes=['句子填空','文法練習','生活單字','錯題複習'],mode,q,opts,locked,count
 const bank=`「山」の読み方は？|やま かわ うみ そら|山讀やま，川讀かわ。
 「学校」の読み方は？|がっこう がこう がっこ がくこ|注意促音っ和長音う。
 「電車」の読み方は？|でんしゃ てんしゃ でんしや でんわ|車在電車中讀しゃ。
@@ -109,23 +143,23 @@ panel.querySelectorAll('.grid button').forEach((b,j)=>{b.disabled=true;b.classNa
 s.misses=s.misses.filter(v=>v!==id)
 if(ok){score++;s.water++}else s.misses.push(id)
 save();pos++;$('feedback').innerHTML='<b>'+(ok?'答對了 💧 +1':'正解：'+ans)+'</b><p>'+a[2]+'</p><button class=main onclick="showQ()">'+(pos===paper.length?'看成績':'下一題')+'</button>'}
-function home(){save();panel.innerHTML=(s.pal==null?'':'<button class=main onclick=feed()>'+pals[s.pal]+'：おなかがすいた！點我點餐</button>')+'<div class=row><b>今日練習　'+s.n+' / 5</b><small>已答對 '+s.done.length+' / '+data.length+'</small></div><progress max=5 value='+s.n+'></progress><div class=grid>'+modes.map((x,i)=>'<button onclick="start('+i+')">'+x+'<br><small>'+(i===3?s.wrong.length+' 題':s.done.filter(j=>data[j][2]===i).length+' / '+[46,46,100][i])+'</small></button>').join('')+'</div><small>選一項開始 · 每回合 5 題</small><button class=main onclick="exam()">N5 原創模擬考 · 9 題</button><p>文字語彙、文法、閱讀各 3 題 · 最佳 '+(s.best||0)+'/9</p>'+retry()+''}
+function home(){save();panel.innerHTML=(s.pal==null?'':'<button class=main onclick=feed()>'+pals[s.pal]+'：おなかがすいた！點我點餐</button>')+'<div class=row><b>今日練習　'+s.n+' / 5</b><small>已答對 '+s.done.filter(j=>j>=92).length+' / '+(data.length-92)+'</small></div><progress max=5 value='+s.n+'></progress><div class=grid>'+modes.map((x,i)=>'<button onclick="start('+i+')">'+x+'<br><small>'+(i===3?s.wrong.length+' 題':s.done.filter(j=>j>=92&&data[j][2]===i).length+' / '+[16,16,100][i])+'</small></button>').join('')+'</div><small>選一項開始 · 每回合 5 題</small><button class=main onclick="exam()">N5 原創模擬考 · 9 題</button><p>文字語彙、文法、閱讀各 3 題 · 最佳 '+(s.best||0)+'/9</p>'+retry()+''}
 function shop(){panel.innerHTML='<b>小屋展示櫃</b><div class=grid>'+goods.map((x,i)=>'<button onclick="buy('+i+')">'+x+'<br><small>'+(s.item===i?'展示中':s.owned.includes(i)?'換上':'購買 🪙 '+i*5)+'</small></button>').join('')+'</div><button onclick="home()">回到學習</button>'}
 function buy(i){if(!s.owned.includes(i)){if(s.coins<i*5)return react('','','再練習幾題賺金幣吧');s.coins-=i*5;s.owned.push(i)}s.item=i;save();shop()}
 function start(i){mode=i;count=0;next()}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function next(){
 if(count===5||mode===3&&!s.wrong.length){panel.innerHTML='<h2>'+(!count?'目前沒有錯題':'練習完成！')+'</h2>今日已答對 '+s.n+' 題<button class=main onclick="home()">回小屋</button>';return}
-let a=mode===3?s.wrong:data.map((x,i)=>i).filter(i=>data[i][2]===mode),fresh=a.filter(i=>!s.done.includes(i))
-q=pick(fresh.length?fresh.slice(0,5):a);let [jp,ans,k]=data[q];locked=false;opts=[ans]
+let a=mode===3?s.wrong:data.map((x,i)=>i).filter(i=>i>=92&&data[i][2]===mode),fresh=a.filter(i=>!s.done.includes(i))
+q=pick(fresh.length?fresh.slice(0,5):a);let [jp,ans,k]=data[q];locked=false;opts=k===2?[ans]:mix(data[q][3])
 while(opts.length<4){let v=pick(data.filter(x=>x[2]===k))[1];if(!opts.includes(v))opts.splice(Math.floor(Math.random()*(opts.length+1)),0,v)}
-panel.innerHTML='<div class=row><button onclick="home()">‹ 返回</button><b>'+modes[mode]+' '+(count+1)+'/5</b><button onclick="voice()">🔊 發音</button></div><h2 lang=ja>'+jp+'</h2><small>'+(k===2?'選出中文意思':'選出羅馬拼音')+'</small><div class=grid>'+opts.map((x,i)=>'<button onclick="answer('+i+')">'+x+'</button>').join('')+'</div><div id=msg></div><small id=audio></small>'
+panel.innerHTML='<div class=row><button onclick="home()">‹ 返回</button><b>'+modes[mode]+' '+(count+1)+'/5</b><button onclick="voice()">🔊 發音</button></div><h2 lang=ja>'+jp+'</h2><small>'+(k===2?'選出中文意思':'選出最適合填入括號的答案')+'</small><div class=grid>'+opts.map((x,i)=>'<button onclick="answer('+i+')">'+x+'</button>').join('')+'</div><div id=msg></div><small id=audio></small>'
 }
-function voice(){speak(data[q][0])}
+function voice(){speak(data[q][0].replace('（　）',locked?data[q][1]:'、'))}
 function answer(i){if(locked)return;locked=true;save();count++;let [jp,ans]=data[q],ok=opts[i]===ans
 panel.querySelectorAll('.grid button').forEach((b,j)=>{b.disabled=true;b.className=opts[j]===ans?'good':j===i?'bad':''})
 if(ok){s.water++;s.coins+=2;s.food++;s.n++;if(!s.done.includes(q))s.done.push(q);s.wrong=s.wrong.filter(x=>x!==q);react('love','✨','すごい！好厲害')}else if(!s.wrong.includes(q))s.wrong.push(q)
-save();$('msg').innerHTML=(ok?'💧 +1　金幣 +2　餵食券 +1':'再記一次，已收進錯題')+'<br>'+jp+' · '+ans+'<button class=main onclick="next()">'+(count===5?'完成練習':'下一題')+'</button>'}
+save();$('msg').innerHTML=(ok?'💧 +1　金幣 +2　餵食券 +1':'再記一次，已收進錯題')+'<br>'+(data[q][4]?jp.replace('（　）',ans)+'<p>'+data[q][4]+'</p>':jp+' · '+ans)+'<button class=main onclick="next()">'+(count===5?'完成練習':'下一題')+'</button>'}
 document.addEventListener('click',e=>{if(!ac&&!s.mute&&s.pal!=null&&!e.target.closest('#music'))syncMusic()})
 draw();save();if(s.pal==null)choose();else home()
 </script></body></html>
