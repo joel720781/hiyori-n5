@@ -1,10 +1,756 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset=utf-8><meta name="description" content="陪奶茶貓學日文"><meta property="og:type" content="website"><meta property="og:title" content="日語小日子"><meta property="og:description" content="陪奶茶貓學日文"><meta name="twitter:card" content="summary"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>日語小日子 · 夥伴小屋</title><style>
 *{box-sizing:border-box}body{margin:auto;max-width:470px;background:#fff8ed;color:#603f38;font:16px system-ui;text-align:center;padding:16px 15px 35px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:22px;margin:0}small{color:#885e54;font-size:13px}button{font:inherit;font-weight:650;color:inherit;background:white;border:1px solid #edd9c8;border-radius:17px;min-height:48px;padding:10px;box-shadow:0 3px #efdfd0;cursor:pointer;touch-action:manipulation}button:active{transform:translateY(2px)}.row button{flex:1}section{position:relative;margin:15px 0 10px;border-radius:28px;overflow:hidden;background:linear-gradient(#ffe4d5 66%,#dda17b 66% 68%,#ffd4a7 68%)}svg{display:block;width:100%}#cat{position:absolute;width:35%;bottom:9%;left:33%;background:none;padding:0;border:none;box-shadow:none;transition:left 2s linear}#face{animation:breathe 2s infinite}#tail{transform-origin:94px 90px;animation:wag 2s infinite alternate}.walk svg{animation:step .33s infinite}.eat #face{animation:nod .36s infinite}.love #eyes,.eat #eyes{transform:translateY(54px) scaleY(.1)}#pop{position:absolute;top:-10%;left:40%;font-size:28px;animation:step .5s infinite}#item{position:absolute;right:8%;bottom:40%;font-size:38px}#say{position:absolute;bottom:3%;left:0;width:100%;font-size:14px;font-weight:bold}article{margin:16px 0;background:#fff;border-radius:23px;padding:16px;border:1px solid #f0dfd0}progress{width:100%;accent-color:#779e83;height:12px}.main{background:#b74852;color:white;border:none;width:100%;box-shadow:0 4px #963b43;margin:10px 0 4px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.grid button{font-size:18px}.good{background:#cce9cd}.bad{background:#ffddd7}h2{font-size:24px;margin:14px 0}#msg{margin:8px}button:disabled{opacity:1}#warn{color:#a32e32}
 @keyframes step{50%{transform:translateY(-5px)}}@keyframes nod{50%{transform:translateY(7px) rotate(3deg)}}@keyframes wag{to{transform:rotate(-20deg)}}@keyframes breathe{50%{transform:translateY(2px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-ruby{ruby-position:over}rt{font-size:.59em;font-weight:500;color:#70463c}#study [hidden]{display:none!important}#study [lang=ja],#study #ans button,#panel h2,#panel .grid button{line-height:2.05;overflow-wrap:anywhere}#study .pairs button{min-width:0}#music[aria-pressed=true]{background:#ddedcf}#study .tile{font-size:18px}#cat svg{filter:drop-shadow(0 4px 3px #66352e30)}</style></head><body><header><div style="text-align:left"><small>ことば日和　✿</small><h1>日語小日子</h1></div><b id=stats></b></header><div class=row style="margin-top:10px"><button id=choose onclick="choose()"></button><button id=music onclick="s.mute=!!ac&&!s.mute&&ac.state==='running';syncMusic();save()">🔇 音樂已關</button></div>
-<section id="room"><svg viewBox="0 0 360 273"><defs><pattern id=p width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="8" cy="9" r="2" fill="#fff6df"/></pattern></defs><path fill="url(#p)" d="M0 0H360V177H0Z"/><g stroke="#fff9ea" stroke-width="8"><rect x="112" y="20" width="136" height="117" rx="29" id="sky" fill="#b3dfeb"/><circle cx="215" cy="51" r="14" fill="#fff4ad" stroke="none"/><path id="hill" fill="#a7c89d" stroke="none" d="M116 90Q155 60 204 111L244 78V131H116Z"/><path d="M180 20V134M112 76H248"/></g><g fill="#c88865"><rect x="98" y="132" width="164" height="9" rx="4"/><rect x="263" y="159" width="82" height="43" rx="8"/><rect x="256" y="153" width="96" height="10" rx="5"/></g><rect x="271" y="170" width="66" height="21" rx="6" fill="#f6c798"/><circle cx="304" cy="180" r="4" fill="#ab6955"/><path stroke="#edb687" stroke-width="2" d="M0 212H360M0 249H360M55 187L10 273M305 187L350 273"/><ellipse cx="181" cy="227" rx="128" ry="30" fill="#fffcdf" id="rug" stroke="#ec9c9a" stroke-width="6"/><g id="leftDecor"><g fill="#7ba883"><ellipse cx="47" cy="136" rx="13" ry="35"/><ellipse cx="28" cy="146" rx="12" ry="26" transform="rotate(-36 28 146)"/><ellipse cx="65" cy="146" rx="12" ry="26" transform="rotate(36 65 146)"/></g><path fill="#fff7e2" d="M16 160H79L70 202H26Z"/><text x="36" y="186" fill="#ed9492">♥</text></g><path d="M21 0V46M65 0V22" stroke="#cc9775" stroke-width="2"/><text x="9" y="60" font-size="27" fill="#e3a34e">★</text><text x="54" y="37" fill="#d97882" font-size="22">♥</text></svg><span id=item></span>
-<button id=cat aria-label="摸摸奶茶" onclick="pet()"><svg viewBox="0 0 135 125"><g stroke="#784b38" stroke-width="3" fill="#f6bd79"><path id=tail d="M86 99Q130 105 122 72" stroke-width="15" fill="none" stroke-linecap="round"/><ellipse cx="64" cy="87" rx="34" ry="29"/><ellipse cx="64" cy="97" rx="21" ry="18" fill="#fff4dc" stroke="none"/><ellipse cx="44" cy="112" rx="13" ry="8" fill="#fff4dc"/><ellipse cx="84" cy="112" rx="13" ry="8" fill="#fff4dc"/><g id=face><path d="M17 42Q12 -12 43 20Q64 13 85 20Q116 -12 111 42C139 106 -11 106 17 42Z"/><path fill="#ee9583" stroke="none" d="M22 34L23 15L36 25M106 34L105 15L92 25"/><path d="M52 21L55 29M64 19V30M76 21L73 29" stroke="#cb8048" stroke-width="6" stroke-linecap="round"/><ellipse cx="64" cy="68" rx="28" ry="15" stroke="none" fill="#fff4dc"/><g id=eyes fill="#553830"><circle cx="42" cy="59" r="4"/><circle cx="86" cy="59" r="4"/></g><path d="M56 67Q60 74 64 67Q68 74 72 67" fill="none"/><path d="M31 68h5M92 68h5" stroke="#ef9280" stroke-width="7" stroke-linecap="round"/></g></g></svg><span id=pop></span></button><div id=say>おかえり！歡迎回家</div></section>
-<div class=row><button onclick="pet()">♡ 摸摸</button><button id=food onclick="feed()"></button><button onclick="market()">🛍 商店</button></div><details id=garden style="background:#e5f0d9;border-radius:18px;padding:12px;margin-top:14px"><summary id=gtitle style="font-weight:bold;cursor:pointer"></summary><div id=plot></div></details><article id=panel></article><small id=warn></small><script>
+ruby{ruby-position:over}rt{font-size:.59em;font-weight:500;color:#70463c}#study [hidden]{display:none!important}#study [lang=ja],#study #ans button,#panel h2,#panel .grid button{line-height:2.05;overflow-wrap:anywhere}#study .pairs button{min-width:0}#music[aria-pressed=true]{background:#ddedcf}#study .tile{font-size:18px}#cat svg{filter:drop-shadow(0 4px 3px #66352e30)}</style><style>
+:root{
+  --cream:#FBF3E4; --paper:#FFFDF7; --cocoa:#4A3226; --cocoa2:#6B4A36;
+  --muted:#7A5F4D; /* 加深的次要文字，對比足夠 */
+  --salmon:#F2A08C; --salmon-d:#DE7A5F; --salmon-soft:#FDE3D8;
+  --sage:#7FA98C; --sage-d:#4F7D5E; --sage-soft:#E2EFE3;
+  --mustard:#E9B44C; --mustard-soft:#FBEBC8;
+  --sky:#A8CBD8; --lilac:#C9B8E8;
+  --line:#EFDFC8; --shadow:0 10px 28px rgba(122,79,48,.13);
+  --r:24px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+  radial-gradient(circle at 12% 8%,#FDEBD2 0 180px,transparent 181px),
+  radial-gradient(circle at 92% 22%,#E7F0E2 0 160px,transparent 161px),
+  var(--cream);
+  color:var(--cocoa);font-family:"Noto Sans TC",system-ui,sans-serif;
+  padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--sage);outline-offset:2px;border-radius:12px}
+.jp{font-family:"Zen Maru Gothic","Noto Sans TC",sans-serif}
+ruby rt{font-size:.52em;color:var(--salmon-d);font-weight:700;letter-spacing:.02em}
+.ic{width:20px;height:20px;flex:none;display:inline-block;vertical-align:-4px}
+.app{max-width:540px;margin:0 auto;padding:0 16px}
+
+/* ── 黏性頂欄 ── */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(251,243,228,.92);backdrop-filter:blur(10px);
+  border-bottom:1.5px solid var(--line)}
+.topbar-in{max-width:540px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:9px;margin-right:auto;min-width:0}
+.logo-mark{width:38px;height:38px;border-radius:13px;background:var(--salmon);display:grid;place-items:center;
+  color:#fff;font-family:"Zen Maru Gothic";font-weight:900;font-size:19px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.logo b{font-size:17px;letter-spacing:.02em;display:block;line-height:1.15}
+.logo small{color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.14em}
+.pill{display:flex;align-items:center;gap:5px;background:var(--paper);border:1.5px solid var(--line);
+  border-radius:999px;padding:6px 11px;font-weight:900;font-size:14px;min-height:36px}
+.pill .ic{width:17px;height:17px}
+.pill.lv{background:var(--cocoa);color:#FFE9C9;border-color:var(--cocoa);padding:6px 12px}
+.pill.pulse{animation:pulse .45s ease}
+@keyframes pulse{40%{transform:scale(1.14)}}
+
+.demo-strip{display:flex;align-items:center;gap:8px;margin:14px 0 12px;background:var(--mustard-soft);
+  border:1.5px dashed #DFA83E;border-radius:16px;padding:9px 13px;font-size:13.5px;font-weight:700;color:#7A5510}
+.demo-strip a{margin-left:auto;color:#7A5510;font-weight:900;white-space:nowrap;padding:6px 2px}
+
+.view{display:none}
+.view.on{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+h2.sec{font-size:21px;margin:22px 2px 4px;letter-spacing:.01em}
+p.sec-sub{margin:0 2px 14px;color:var(--muted);font-size:14.5px;line-height:1.6;font-weight:500}
+
+/* ── 小屋場景（縮高，首屏看得到按鈕） ── */
+.house{position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--shadow);
+  border:2px solid #F3E2C6;height:318px;
+  background:linear-gradient(180deg,#FDEBD7 0 68%,#EBC9A0 68% 100%)}
+.house .floor{position:absolute;left:0;right:0;bottom:0;height:32%;
+  background:repeating-linear-gradient(90deg,#E8BE92 0 62px,#E2B384 62px 64px)}
+.window{position:absolute;top:26px;left:50%;transform:translateX(-50%);width:196px;height:158px;
+  border-radius:98px 98px 18px 18px;background:linear-gradient(180deg,#BFE0EA,#EAF6EF 70%);
+  border:9px solid #FFF7E8;box-shadow:0 6px 18px rgba(122,79,48,.18);overflow:hidden}
+.window::before{content:"";position:absolute;width:44px;height:44px;border-radius:50%;
+  background:#FFD97A;top:18px;right:26px;box-shadow:0 0 0 10px rgba(255,217,122,.35)}
+.window::after{content:"";position:absolute;left:-30px;right:-30px;bottom:-46px;height:92px;border-radius:50%;
+  background:#9CC5A4;box-shadow:70px 14px 0 #7FA98C}
+.window .mullion{position:absolute;inset:0;background:
+  linear-gradient(90deg,transparent calc(50% - 3px),#FFF7E8 calc(50% - 3px) calc(50% + 3px),transparent calc(50% + 3px)),
+  linear-gradient(180deg,transparent 58%,#FFF7E8 58% calc(58% + 6px),transparent calc(58% + 6px))}
+.curtain{position:absolute;top:18px;width:34px;height:150px;background:var(--salmon);opacity:.85;z-index:2}
+.curtain.l{left:calc(50% - 128px);border-radius:16px 6px 22px 10px}
+.curtain.r{right:calc(50% - 128px);border-radius:6px 16px 10px 22px}
+.frame{position:absolute;top:44px;left:22px;width:56px;height:68px;background:#FFFDF7;border:5px solid #C99B6A;
+  border-radius:8px;display:grid;place-items:center;font-family:"Zen Maru Gothic";font-weight:900;
+  font-size:28px;color:var(--salmon-d);transform:rotate(-3deg)}
+.shelf{position:absolute;top:64px;right:18px;width:74px}
+.shelf .books{display:flex;gap:4px;align-items:flex-end;justify-content:center}
+.shelf i{display:block;width:13px;border-radius:3px 3px 0 0}
+.shelf .board{height:7px;background:#C99B6A;border-radius:4px;margin-top:2px}
+.plant{position:absolute;bottom:64px;left:20px;width:54px;text-align:center}
+.plant svg{width:48px;height:56px}
+.lamp{position:absolute;bottom:58px;right:22px;width:46px;text-align:center}
+.lamp svg{width:42px;height:64px}
+.rug{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);width:250px;height:64px;
+  border-radius:50%;background:#F6CDB4;box-shadow:inset 0 0 0 9px #F2B894,inset 0 0 0 18px #F8DCC6}
+.cat-wrap{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);width:178px;z-index:3;
+  background:none;padding:0;min-height:0}
+.cat-wrap svg{width:100%;height:auto;display:block;overflow:visible}
+.pet-bob{transform-box:fill-box;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.8s infinite}
+@keyframes blink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.08)}}
+.wag-l{transform-box:fill-box;transform-origin:88% 88%;animation:wag 2.6s ease-in-out infinite}
+.wag-r{transform-box:fill-box;transform-origin:12% 88%;animation:wagR 2.8s ease-in-out infinite}
+@keyframes wag{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
+@keyframes wagR{0%,100%{transform:rotate(0)}50%{transform:rotate(8deg)}}
+.wave{transform-box:fill-box;transform-origin:15% 90%;animation:wave 2.2s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-13deg)}}
+.steam{animation:steam 2.4s ease-in-out infinite}
+@keyframes steam{0%,100%{opacity:.35;transform:translateY(1.5px)}50%{opacity:.9;transform:translateY(-1.5px)}}
+.twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 2.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.72);opacity:.65}}
+.cat-wrap.happy{animation:hop .55s ease}
+@keyframes hop{35%{transform:translateX(-50%) translateY(-16px) scale(1.03)}}
+.bubble{position:absolute;top:196px;left:calc(50% + 62px);z-index:4;background:#fff;border:2px solid var(--line);
+  border-radius:16px 16px 16px 4px;padding:7px 12px;font-weight:700;font-size:15px;box-shadow:var(--shadow);
+  max-width:170px;line-height:1.5}
+.bubble small{display:block;color:var(--muted);font-size:12px;font-weight:700}
+.heart-fly{position:absolute;z-index:6;color:#E96A7E;pointer-events:none;animation:floatUp 1.15s ease-out forwards}
+@keyframes floatUp{to{transform:translateY(-92px) scale(1.25) rotate(10deg);opacity:0}}
+
+/* 夥伴資訊 + 親密度 */
+.partner-row{display:flex;align-items:center;gap:12px;margin:16px 2px 12px}
+.partner-row h1{font-size:22px;margin:0}
+.partner-row .mood{color:var(--muted);font-weight:700;font-size:13.5px;margin-top:2px}
+.affection{margin-left:auto;text-align:right;min-width:132px}
+.affection label{font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.08em}
+.bar{height:12px;background:#F1E2CB;border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--salmon),#E96A7E);
+  transition:width .6s ease}
+.bar.sage i{background:linear-gradient(90deg,var(--sage),var(--sage-d))}
+.bar.mustard i{background:linear-gradient(90deg,var(--mustard),#D98E2B)}
+
+/* 三顆主按鈕 */
+.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+.act{border-radius:20px;padding:14px 6px 12px;font-weight:900;font-size:16px;display:flex;flex-direction:column;
+  align-items:center;gap:6px;box-shadow:var(--shadow);transition:transform .15s}
+.act:active{transform:scale(.96)}
+.act .ic{width:26px;height:26px}
+.act small{font-size:12px;font-weight:700;opacity:.85}
+.act.pet{background:var(--salmon);color:#5C2A1A}
+.act.feed{background:var(--mustard);color:#5C3D05}
+.act.shopb{background:var(--sage);color:#1E3D29}
+
+/* 學習入口 / 卡片 */
+.learn-cta{margin-top:14px;width:100%;text-align:left;background:var(--cocoa);color:#FFF3DF;border-radius:var(--r);
+  padding:18px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow)}
+.learn-cta .ic{width:34px;height:34px;color:var(--mustard)}
+.learn-cta b{font-size:18px;display:block}
+.learn-cta span{color:#E8CDB2;font-size:13.5px;font-weight:600}
+.learn-cta .go{margin-left:auto;background:var(--salmon);color:#5C2A1A;font-weight:900;
+  border-radius:999px;padding:9px 16px;white-space:nowrap}
+
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.main-card{padding:20px;background:linear-gradient(135deg,#FFF7E9,#FDE9DC);border-color:#F3D9BE;position:relative;overflow:hidden}
+.main-card::after{content:"あ";position:absolute;right:-8px;bottom:-34px;font-family:"Zen Maru Gothic";
+  font-weight:900;font-size:130px;color:rgba(242,160,140,.22);line-height:1}
+.tag{display:inline-block;background:var(--salmon-d);color:#fff;font-size:12px;font-weight:900;
+  letter-spacing:.1em;border-radius:999px;padding:4px 11px}
+.main-card h3{font-size:25px;margin:10px 0 6px}
+.main-card p{margin:0;color:var(--cocoa2);font-size:15px;line-height:1.65;font-weight:500;max-width:88%}
+.ring-row{display:flex;align-items:center;gap:16px;margin-top:16px;position:relative;z-index:1}
+.ring{width:76px;height:76px;flex:none}
+.ring .track{stroke:#F1DFC6}.ring .prog{stroke:var(--sage-d);stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.ring text{font-weight:900;fill:var(--cocoa);font-size:17px}
+.subcats{display:flex;flex-wrap:wrap;gap:8px;flex:1}
+.subcats span{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:7px 12px;
+  font-size:13.5px;font-weight:800}
+.subcats b{color:var(--sage-d)}
+.start-btn{margin-top:16px;position:relative;z-index:1;background:var(--salmon-d);color:#fff;font-weight:900;
+  font-size:16.5px;border-radius:16px;padding:14px 22px;width:100%;box-shadow:0 8px 18px rgba(222,122,95,.4)}
+.start-btn:active{transform:scale(.98)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.mini{padding:16px;text-align:left;position:relative;width:100%}
+.mini:active{transform:scale(.98)}
+.mini .badge{position:absolute;top:12px;right:12px;background:#E96A7E;color:#fff;font-size:12px;
+  font-weight:900;border-radius:999px;padding:3px 9px}
+.mini .iconbox{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;margin-bottom:10px}
+.mini .iconbox .ic{width:25px;height:25px}
+.mini h4{margin:0 0 4px;font-size:17px}
+.mini p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55;font-weight:600}
+.mini .bar{margin-top:12px;height:9px}
+.mini .pct{font-size:12.5px;font-weight:900;color:var(--cocoa2);margin-top:6px}
+.ib-pink{background:var(--salmon-soft);color:var(--salmon-d)}
+.ib-green{background:var(--sage-soft);color:var(--sage-d)}
+.ib-gold{background:var(--mustard-soft);color:#A86F0D}
+.ib-blue{background:#E0EEF3;color:#3E7186}
+.ib-lilac{background:#EDE6F9;color:#6B549E}
+
+/* 答題 */
+.quiz-head{display:flex;align-items:center;gap:12px;margin:16px 0 6px}
+.quiz-head h3{margin:0;font-size:19px}
+.x-btn{width:44px;height:44px;border-radius:50%;background:var(--paper);border:1.5px solid var(--line);
+  display:grid;place-items:center;margin-left:auto;flex:none}
+.q-progress{display:flex;align-items:center;gap:12px;margin:8px 0 16px;font-weight:900;font-size:14px;color:var(--cocoa2)}
+.q-progress .bar{flex:1;margin:0;height:11px}
+.q-card{padding:24px 20px}
+.q-kind{color:var(--sage-d);font-weight:900;font-size:13px;letter-spacing:.12em}
+.q-stem{font-size:22px;line-height:1.9;font-weight:700;margin:12px 0 4px}
+.q-stem .blank{display:inline-block;min-width:58px;border-bottom:3.5px solid var(--salmon-d);text-align:center;color:var(--salmon-d)}
+.q-zh{color:var(--muted);font-size:15px;font-weight:600;margin:0 0 18px;line-height:1.6}
+.opts{display:grid;gap:11px}
+.opt{border:2px solid var(--line);background:#FFFDF7;border-radius:17px;padding:15px 17px;text-align:left;
+  font-size:18px;font-weight:700;display:flex;align-items:center;gap:12px;transition:.15s}
+.opt .letter{width:30px;height:30px;border-radius:50%;background:var(--cream);border:1.5px solid var(--line);
+  display:grid;place-items:center;font-size:14px;font-weight:900;flex:none}
+.opt:active{transform:scale(.99)}
+.opt.right{border-color:var(--sage-d);background:var(--sage-soft)}
+.opt.right .letter{background:var(--sage-d);color:#fff;border-color:var(--sage-d)}
+.opt.wrong{border-color:#E96A7E;background:#FDE8EC;animation:shake .4s}
+.opt.wrong .letter{background:#E96A7E;color:#fff;border-color:#E96A7E}
+.opt:disabled{opacity:1;cursor:default}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.explain{display:none;margin-top:16px;border-radius:17px;padding:15px 17px;font-size:15px;line-height:1.7;font-weight:600}
+.explain.show{display:block;animation:fade .3s}
+.explain.ok{background:var(--sage-soft);color:#24402E}
+.explain.no{background:#FDE8EC;color:#6E2434}
+.explain b{display:block;font-size:16.5px;margin-bottom:3px}
+.next-btn{display:none;margin-top:14px;width:100%;background:var(--cocoa);color:#FFE9C9;font-weight:900;
+  font-size:16.5px;border-radius:16px;padding:15px}
+.next-btn.show{display:block}
+.reward-pop{position:fixed;z-index:80;font-weight:900;color:#A86F0D;background:var(--mustard-soft);
+  border:1.5px solid var(--mustard);border-radius:999px;padding:7px 14px;display:flex;gap:6px;align-items:center;
+  pointer-events:none;animation:rewardUp 1.2s ease-out forwards;box-shadow:var(--shadow)}
+@keyframes rewardUp{to{transform:translateY(-84px);opacity:0}}
+
+/* 商店 */
+.partners{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.partner{padding:14px 8px 12px;text-align:center;position:relative;width:100%}
+.partner:active{transform:scale(.97)}
+.partner .avatar{width:94px;height:94px;margin:0 auto 8px;border-radius:28px;display:grid;place-items:center;position:relative;overflow:hidden}
+.partner .avatar svg{width:88px;height:88px}
+.partner b{font-size:15px;display:block;white-space:nowrap}
+.partner small{color:var(--muted);font-weight:700;font-size:11.5px;white-space:nowrap}
+.partner .price{margin-top:8px;display:inline-flex;align-items:center;gap:5px;background:var(--mustard-soft);
+  color:#7A5510;font-weight:900;font-size:13px;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.partner .price .ic{width:15px;height:15px}
+.partner.selected{border-color:var(--sage-d);box-shadow:0 0 0 2px var(--sage-d),var(--shadow)}
+.partner .now{position:absolute;top:10px;left:10px;z-index:2;background:var(--sage-d);color:#fff;font-size:11.5px;
+  font-weight:900;border-radius:999px;padding:3px 9px}
+.partner.locked .avatar svg{filter:saturate(.75);opacity:.6}
+.partner .lockbadge{position:absolute;right:2px;bottom:2px;width:28px;height:28px;border-radius:50%;
+  background:var(--cocoa);color:#FFE9C9;display:grid;place-items:center;border:2.5px solid #fff}
+.partner .lockbadge .ic{width:15px;height:15px}
+.bg-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.bg-card{padding:10px;text-align:center;width:100%}
+.bg-card .swatch{height:72px;border-radius:16px;margin-bottom:9px;position:relative;overflow:hidden}
+.bg-card b{font-size:14.5px;display:block}
+.bg-card .price{margin-top:6px;display:inline-flex;align-items:center;gap:5px;color:#7A5510;
+  background:var(--mustard-soft);font-weight:900;font-size:13px;border-radius:999px;padding:4px 11px}
+.bg-card .price .ic{width:14px;height:14px}
+.bg-card.selected{border-color:var(--sage-d);box-shadow:0 0 0 2px var(--sage-d),var(--shadow)}
+
+/* 花園 */
+.garden-hero{border-radius:28px;padding:20px;background:linear-gradient(160deg,#DCEEDD,#F3ECD4);
+  border:2px solid #CBE0CC;box-shadow:var(--shadow);display:flex;gap:14px;align-items:center}
+.garden-hero h3{margin:0 0 5px;font-size:21px}
+.garden-hero p{margin:0;color:#3D5A45;font-weight:600;font-size:14.5px;line-height:1.6}
+.drops{margin-left:auto;text-align:center;background:#fff;border-radius:18px;padding:12px 16px;flex:none}
+.drops .ic{width:26px;height:26px;color:#3E8FB0}
+.drops b{display:block;font-size:20px}
+.drops small{color:var(--muted);font-weight:800;font-size:12px}
+.plots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.plot{padding:16px 8px 13px;text-align:center;width:100%}
+.plot:active{transform:scale(.97)}
+.plot .soil{width:72px;height:72px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 78%,#B98A5E 0 34%,#D9B183 35% 58%,#EFDFC4 59%)}
+.plot .soil svg{width:52px;height:52px}
+.plot b{font-size:14.5px;display:block}
+.plot small{color:var(--muted);font-weight:700;font-size:12.5px}
+.plot .bar{margin:9px 6px 0;height:8px}
+.plot.ready{border-color:#E96A7E;box-shadow:0 0 0 2px #F3A8B5,var(--shadow)}
+
+/* 美化說明 */
+.notes{margin-top:26px;padding:20px}
+.notes h3{margin:0 0 4px;font-size:19px}
+.notes>p{margin:0 0 14px;color:var(--muted);font-weight:600;font-size:14px;line-height:1.6}
+.notes ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.notes li{display:flex;gap:11px;font-size:14.5px;line-height:1.65;font-weight:500}
+.notes li .ic{color:var(--sage-d);margin-top:3px}
+.notes li b{font-weight:900}
+.foot{text-align:center;color:var(--muted);font-size:13px;font-weight:600;margin:22px 0 6px;line-height:1.7}
+
+/* 底部導覽 */
+.bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:50;
+  width:min(540px,100%);background:rgba(255,253,247,.96);backdrop-filter:blur(12px);
+  border-top:1.5px solid var(--line);border-radius:24px 24px 0 0;box-shadow:0 -8px 26px rgba(122,79,48,.12);
+  padding:8px 14px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.bottomnav nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.navbtn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 6px;border-radius:16px;
+  font-weight:900;font-size:13.5px;color:var(--muted);position:relative;min-height:56px}
+.navbtn .ic{width:25px;height:25px}
+.navbtn.on{color:var(--salmon-d);background:var(--salmon-soft)}
+.navbtn .dot{position:absolute;top:7px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;
+  background:#E96A7E;border:2px solid #fff}
+
+/* 面板（餵食） */
+.sheet-back{position:fixed;inset:0;background:rgba(74,50,38,.45);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.sheet-back.open{display:flex}
+.sheet{background:var(--cream);width:min(540px,100%);border-radius:28px 28px 0 0;padding:20px 20px
+  calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  animation:sheetUp .3s ease;max-height:86vh;overflow:auto}
+@keyframes sheetUp{from{transform:translateY(46px);opacity:0}}
+.sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.sheet-head h3{margin:0;font-size:21px}
+.sheet>p{margin:0 0 16px;color:var(--muted);font-weight:600;font-size:14.5px;line-height:1.6}
+.foods{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.food{padding:16px;text-align:left;width:100%}
+.food:active{transform:scale(.97)}
+.food .iconbox{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;margin-bottom:9px}
+.food .iconbox .ic{width:27px;height:27px}
+.food b{font-size:16.5px;display:block}
+.food small{color:var(--muted);font-weight:700;font-size:13px}
+.food .price{margin-top:9px;display:inline-flex;align-items:center;gap:5px;background:var(--mustard-soft);
+  color:#7A5510;font-weight:900;font-size:13px;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.food .price .ic{width:15px;height:15px}
+
+.toast{position:fixed;left:50%;bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(16px);z-index:90;background:var(--cocoa);color:#FFE9C9;
+  font-weight:800;font-size:14.5px;border-radius:999px;padding:12px 20px;opacity:0;pointer-events:none;
+  transition:.3s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.logo b,.logo small{white-space:nowrap}
+@media (max-width:480px){
+  .topbar-in{gap:7px;padding:9px 12px}
+  .logo{gap:7px}
+  .logo-mark{width:34px;height:34px;font-size:17px}
+  .logo b{font-size:15.5px}
+  .logo small{display:none}
+  .pill{padding:5px 9px;font-size:13.5px}
+  .bubble{left:auto;right:12px;top:190px;max-width:158px;font-size:14px}
+  .curtain{width:26px}
+  .curtain.l{left:calc(50% - 116px)}
+  .curtain.r{right:calc(50% - 116px)}
+  .frame{left:12px;top:36px;width:46px;height:56px;font-size:23px}
+  .shelf{right:10px;top:52px;width:60px}
+  .lamp{display:none}
+}
+@media (max-width:380px){
+  .partners,.plots,.bg-row{gap:9px}
+  .partner .avatar{width:80px;height:80px;border-radius:24px}
+  .partner .avatar svg{width:76px;height:76px}
+  .partner b{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+body{max-width:none;padding:0 0 calc(112px + env(safe-area-inset-bottom));text-align:center}
+[hidden]{display:none!important}header.topbar{display:block;text-align:left}.topbar-in{flex-wrap:wrap}.app{padding-top:12px}
+#panel button,#study button,#garden button,#choose,#music,#daily{background:var(--paper);border:1px solid var(--line);font-weight:700;overflow-wrap:anywhere}
+#panel button.main,#garden #tend,#daily{background:var(--salmon-soft);color:var(--cocoa);box-shadow:0 3px #edbaaa}
+#panel .good,#panel .mint,#study button.mint{background:var(--sage-soft)}#panel .bad,#study button.pink{background:#ffddd7}
+#panel,#study{background:var(--paper);box-shadow:var(--shadow)}#panel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#panel .grid button{min-width:0;font-size:16px}button:disabled{opacity:.62}
+#cat{width:min(46%,178px);left:50%;transform:translateX(-50%);bottom:14px;z-index:3}
+#cat.love,#cat.eat{animation:hop .55s ease}
+#say{top:10px;left:50%;bottom:auto;transform:translateX(-50%);width:max-content;max-width:90%;white-space:normal;pointer-events:none}
+#item{z-index:2;bottom:24%;right:5%}#theme{position:absolute;bottom:21%;left:4%;font-size:40px}
+#choose{font-size:16px}#daily{width:100%;margin:14px 0}#warn{display:block;margin:12px;color:var(--muted)}
+#panel,#garden{scroll-margin-top:96px}.ring-row{justify-content:center;margin-bottom:8px}
+#garden svg{width:140px;margin:auto}.navbtn,.act{box-shadow:none}.row{flex-wrap:wrap}.row button{min-width:70px}
+@media(max-width:380px){.app{padding:10px}.topbar-in{gap:4px;padding:8px}.pill{padding:4px 6px}.house{height:284px}.learn-cta{padding:12px;gap:6px}}
+</style><style>#choose{padding:6px 9px;min-height:40px}.partner-row{gap:6px}.act{padding:9px 2px}.learn-cta{padding:14px 10px}.navbtn{padding-inline:2px}#panel button:disabled{opacity:.65}@media(max-height:730px){.house{height:248px}#cat{max-width:148px}.partner-row{margin:8px 0}.act small,.learn-cta .go{display:none}.learn-cta{margin-top:9px;padding:10px}.actions .act{min-height:56px}}@media(max-width:365px){.learn-cta .go{display:none}.partner-row .mood{font-size:11px}.affection{min-width:84px}.act small{font-size:11px}}</style></head><body>
+
+<!-- 統一線條圖示（取代混雜 emoji） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4 1 4.4 2.5C13 6 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#E9B44C"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#B97F16" stroke-width="1.8"/><path d="M12 8.4v7.2M9.6 10.2c.6-.8 1.4-1.2 2.4-1.2 1.2 0 2.1.7 2.1 1.6 0 2.2-4.4 1.2-4.4 3.2 0 .9 1 1.6 2.3 1.6 1 0 1.9-.4 2.5-1.2" fill="none" stroke="#8A5E08" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3c3.2 4.1 6 7.6 6 11a6 6 0 1 1-12 0c0-3.4 2.8-6.9 6-11Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M4 11 12 4l8 7M6.5 9.5V20h11V9.5M10 20v-5h4v5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M12 6c-1.8-1.6-4.2-2-8-2v14c3.8 0 6.2.4 8 2 1.8-1.6 4.2-2 8-2V4c-3.8 0-6.2.4-8 2Zm0 0v14"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M5 8h14l-1.2 12H6.2L5 8Zm4 0a3 3 0 0 1 6 0"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8M12 13c0-3.6-2.8-6-7-6 0 4.2 2.4 6.6 7 6Zm0-2c0-3.6 2.8-6 7-6 0 4.2-2.4 6.6-7 6Z"/></symbol>
+    <symbol id="i-paw" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="5.6" cy="11" r="2.1"/><circle cx="9.2" cy="7.6" r="2.3"/><circle cx="14.8" cy="7.6" r="2.3"/><circle cx="18.4" cy="11" r="2.1"/></g></symbol>
+    <symbol id="i-bowl" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M3.5 12h17a8.5 8.5 0 0 1-17 0ZM8 8.5c0-1.6 1.6-1.8 1.6-3.4M13 8.5c0-1.6 1.6-1.8 1.6-3.4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.5 5 5 10-11"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H9l-5 4V5Z"/></symbol>
+    <symbol id="i-head" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H5a1 1 0 0 1-1-1v-4Zm16 0h-3v5h2a1 1 0 0 0 1-1v-4Z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.1"/><path stroke="currentColor" stroke-width="2.1" stroke-linecap="round" d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></symbol>
+    <symbol id="i-cake" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M4 21h16M5 21v-7h14v7M5 14c2 1.8 4-1.8 7 0s5-1.8 7 0M12 10V7.5M12 4.2a1.5 1.5 0 1 0 .01 0Z"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M3 12c3-4.5 7-6.5 10.5-6.5C17 5.5 20 8.5 21 12c-1 3.5-4 6.5-7.5 6.5C10 18.5 6 16.5 3 12Z"/><circle cx="16.6" cy="10.6" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-berry" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M12 8c4.5-1.6 8 1 8 4.6 0 4.4-4.6 8.4-8 8.4s-8-4-8-8.4C4 9 7.5 6.4 12 8ZM12 8c0-2.4 1.2-4 3.4-4.6M8.5 5.6C9.8 7 11 7.8 12 8c1-.2 2.2-1 3.5-2.4"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V9Zm12 1h2a3 3 0 0 1 0 6h-2M8.5 5.5c0-1.2 1.2-1.4 1.2-2.6M12.5 5.5c0-1.2 1.2-1.4 1.2-2.6"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="logo">
+      <div class="logo-mark jp" aria-hidden="true">日</div>
+      <div><b>日語小日子</b><small class="jp">ことば日和</small></div>
+    </div>
+    <span class="pill lv"><span id="stats"></span></span>
+    <span class="pill" id="pillHeart" title="愛心"><svg class="ic" style="color:#E96A7E"><use href="#i-heart"/></svg><span id="heartNum">0</span></span>
+    <span class="pill" id="pillCoin" title="金幣"><svg class="ic"><use href="#i-coin"/></svg><span id="coinNum">0</span></span>
+  </div>
+</header>
+
+<main class="app">
+  
+
+  <!-- ═══ 小屋 ═══ -->
+  <div id="cottage">
+    <div class="house" id="room">
+      <div class="floor"></div>
+      <div class="window"><div class="mullion"></div></div>
+      <div class="curtain l"></div><div class="curtain r"></div>
+      <div class="frame jp">あ</div>
+      <div class="shelf" aria-hidden="true">
+        <div class="books">
+          <i style="height:38px;background:#F2A08C"></i><i style="height:46px;background:#7FA98C"></i>
+          <i style="height:34px;background:#E9B44C"></i><i style="height:42px;background:#A8CBD8"></i>
+        </div><div class="board"></div>
+      </div>
+      <div class="plant" aria-hidden="true">
+        <svg viewBox="0 0 60 70"><path d="M30 42C30 28 22 20 10 18c1 13 8 21 20 24Zm0 0c0-15 8-24 20-26-1 14-8 23-20 26Z" fill="#7FA98C"/><path d="M30 44v6" stroke="#4F7D5E" stroke-width="4" stroke-linecap="round"/><path d="M16 50h28l-3.5 17h-21L16 50Z" fill="#DE7A5F"/></svg>
+      </div>
+      <div class="lamp" aria-hidden="true">
+        <svg viewBox="0 0 50 72"><path d="M14 26 20 6h10l6 20H14Z" fill="#F6C453"/><rect x="23.4" y="26" width="3.2" height="34" fill="#8A6A4E"/><path d="M13 66h24" stroke="#8A6A4E" stroke-width="5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="rug"></div>
+      <div class="bubble jp" id="say">おかえり！歡迎回家</div><span id="item"></span><span id="theme"></span><button id="cat" onclick="pet()"></button>
+    </div>
+
+    <div class="partner-row">
+      <div>
+        <button id="choose" onclick="choose()"></button>
+        <div class="mood" id="partnerMood">心情很好 · 想陪你唸日語</div>
+      </div>
+      <div class="affection">
+        <label>親密度 <span id="affNum">0</span> / 100</label>
+        <div class="bar"><i id="affBar" style="width:68%"></i></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="act pet" onclick="pet()"><svg class="ic"><use href="#i-paw"/></svg>摸摸<small>陪牠玩</small></button>
+      <button class="act feed" onclick="feed()"><svg class="ic"><use href="#i-bowl"/></svg>餵食<small><span id="food"></span></small></button>
+      <button class="act shopb" data-goto="shop"><svg class="ic"><use href="#i-bag"/></svg>商店<small>解鎖新夥伴</small></button>
+    </div>
+
+    <button class="learn-cta" data-goto="learn">
+      <svg class="ic"><use href="#i-book"/></svg>
+      <span><b>開始今天的練習</b><span>N5 自習室 · <span id="completion"></span></span></span>
+      <span class="go">去學習</span>
+    </button>
+
+    <button id="daily" onclick="journal()">成長衣櫃 · 每日任務</button><button id=music onclick="s.mute=!!ac&&!s.mute&&ac.state==='running';syncMusic();save()">🔇 音樂已關</button></div><details id=garden style="background:#e5f0d9;border-radius:18px;padding:12px;margin-top:14px"><summary id=gtitle style="font-weight:bold;cursor:pointer"></summary><div id=plot></div></details><article id=panel></article><small id=warn></small></main><div class="bottomnav">
+  <nav aria-label="主要導覽">
+    <button class="navbtn on" data-goto="home"><svg class="ic"><use href="#i-home"/></svg>小屋</button>
+    <button class="navbtn" data-goto="learn"><svg class="ic"><use href="#i-book"/></svg>學習</button>
+    <button class="navbtn" data-goto="shop"><svg class="ic"><use href="#i-bag"/></svg>商店</button>
+    <button class="navbtn" data-goto="garden"><svg class="ic"><use href="#i-sprout"/></svg>花園<span class="dot" aria-label="有草莓成熟"></span></button>
+  </nav></div><script>
+function petEyes(x1,x2,y,r){
+  r=r||4.8;
+  return '<g class="blink">'+
+    '<circle cx="'+x1+'" cy="'+y+'" r="'+r+'" fill="#4A3226"/>'+
+    '<circle cx="'+x2+'" cy="'+y+'" r="'+r+'" fill="#4A3226"/>'+
+    '<circle cx="'+(x1+r*.35)+'" cy="'+(y-r*.35)+'" r="'+(r*.34)+'" fill="#fff"/>'+
+    '<circle cx="'+(x2+r*.35)+'" cy="'+(y-r*.35)+'" r="'+(r*.34)+'" fill="#fff"/></g>';
+}
+function petBlush(x1,x2,y){
+  return '<ellipse cx="'+x1+'" cy="'+y+'" rx="8" ry="5" fill="#F2A08C" opacity=".7"/>'+
+         '<ellipse cx="'+x2+'" cy="'+y+'" rx="8" ry="5" fill="#F2A08C" opacity=".7"/>';
+}
+function petStar(cx,cy,r,fill,cls){
+  var pts=[],i,ang,rad;
+  for(i=0;i<10;i++){
+    ang=-Math.PI/2+i*Math.PI/5; rad=i%2?r*.48:r;
+    pts.push((cx+rad*Math.cos(ang)).toFixed(1)+","+(cy+rad*Math.sin(ang)).toFixed(1));
+  }
+  return '<polygon points="'+pts.join(" ")+'" fill="'+fill+'"'+(cls?' class="'+cls+'"':"")+'/>';
+}
+function hedgehogSpikes(){
+  var pts=[],i,ang,outer;
+  for(i=0;i<40;i++){
+    ang=i/40*Math.PI*2; outer=i%2===0;
+    pts.push((90+(outer?70:55)*Math.cos(ang)).toFixed(1)+","+(92+(outer?62:49)*Math.sin(ang)).toFixed(1));
+  }
+  return '<polygon points="'+pts.join(" ")+'" fill="#8A5A3B" stroke="#8A5A3B" stroke-width="7" stroke-linejoin="round"/>';
+}
+
+var PET_ART={
+cat:function(){return ''+
+  '<path class="wag-l" d="M50 130C26 132 14 114 22 96" fill="none" stroke="#D9A066" stroke-width="14" stroke-linecap="round"/>'+
+  '<path d="M24 104l10 4" stroke="#B97F45" stroke-width="5" stroke-linecap="round"/>'+
+  '<ellipse cx="60" cy="148" rx="16" ry="8" fill="#EBC08E"/><ellipse cx="120" cy="148" rx="16" ry="8" fill="#EBC08E"/>'+
+  '<ellipse cx="90" cy="118" rx="47" ry="35" fill="#EBC08E"/>'+
+  '<ellipse cx="90" cy="127" rx="28" ry="23" fill="#FFF3DF"/>'+
+  '<path d="M54 50 45 13l34 19Z" fill="#EBC08E"/><path d="M126 50l9-37-34 19Z" fill="#EBC08E"/>'+
+  '<path d="M56 42l-4-18 18 10Z" fill="#F6B8A0"/><path d="M124 42l4-18-18 10Z" fill="#F6B8A0"/>'+
+  '<circle cx="90" cy="66" r="43" fill="#F2CE9F"/>'+
+  '<path d="M72 28v11M90 24v12M108 28v11" stroke="#D9A066" stroke-width="5" stroke-linecap="round"/>'+
+  petEyes(73,107,66)+
+  '<path d="M86 75h8l-4 5Z" fill="#E96A7E"/>'+
+  '<path d="M82 84q4 4 8 0q4 4 8 0" fill="none" stroke="#4A3226" stroke-width="3" stroke-linecap="round"/>'+
+  '<path d="M52 74l-14-3M53 82l-13 3M128 74l14-3M127 82l13 3" stroke="#C99B6A" stroke-width="2.6" stroke-linecap="round"/>'+
+  petBlush(60,120,79)+
+  '<path d="M64 100q26 13 52 0l-3 9q-23 10-46 0Z" fill="#DE7A5F"/>'+
+  '<circle cx="90" cy="109" r="7" fill="#E9B44C"/><path d="M85 107h10" stroke="#B97F16" stroke-width="2.4" stroke-linecap="round"/>'+
+  '<path d="M101 116 114 90" stroke="#DE7A5F" stroke-width="7" stroke-linecap="round"/>'+
+  '<path d="M73 114h34l-5 30a6 6 0 0 1-6 5H84a6 6 0 0 1-6-5Z" fill="#FFF7E8" stroke="#E3C29A" stroke-width="2.5"/>'+
+  '<path d="M77 121h26l-3 19a5 5 0 0 1-5 4H85a5 5 0 0 1-5-4Z" fill="#D9A066"/>'+
+  '<rect x="70" y="108" width="40" height="9" rx="4.5" fill="#F2A08C"/>'+
+  '<g fill="#5C3D2E"><circle cx="83" cy="137" r="3.4"/><circle cx="90" cy="139" r="3.4"/><circle cx="97" cy="137" r="3.4"/></g>'+
+  '<ellipse cx="70" cy="126" rx="10" ry="8" fill="#EBC08E"/><ellipse cx="110" cy="126" rx="10" ry="8" fill="#EBC08E"/>';
+},
+hedgehog:function(){return ''+
+  hedgehogSpikes()+
+  '<ellipse cx="90" cy="92" rx="55" ry="49" fill="#B07B4F"/>'+
+  '<path d="M48 66q8-6 16-2M116 64q8-4 16 2M42 96q9-3 15 3M123 99q6-6 15-3" fill="none" stroke="#E8CBA3" stroke-width="4" stroke-linecap="round" opacity=".65"/>'+
+  '<ellipse cx="63" cy="148" rx="14" ry="8" fill="#8A5A3B"/><ellipse cx="117" cy="148" rx="14" ry="8" fill="#8A5A3B"/>'+
+  '<ellipse cx="90" cy="99" rx="40" ry="42" fill="#F8E7C8"/>'+
+  '<ellipse cx="90" cy="120" rx="24" ry="20" fill="#FFF3DF"/>'+
+  '<circle cx="59" cy="68" r="10" fill="#B07B4F"/><circle cx="121" cy="68" r="10" fill="#B07B4F"/>'+
+  '<circle cx="59" cy="68" r="5" fill="#F6B8A0"/><circle cx="121" cy="68" r="5" fill="#F6B8A0"/>'+
+  '<path d="M69 54a21 17 0 0 1 42 0Z" fill="#9C5527"/>'+
+  '<path d="M66 54a24 9 0 0 1 48 0Z" fill="#D9A066"/>'+
+  '<path d="M90 38q1-7 7-10" fill="none" stroke="#7A4A24" stroke-width="4" stroke-linecap="round"/>'+
+  '<ellipse cx="108" cy="32" rx="11" ry="6" fill="#7FA98C" transform="rotate(-24 108 32)"/>'+
+  petEyes(74,106,93)+
+  '<ellipse cx="90" cy="104" rx="5.5" ry="4.2" fill="#8A5A3B"/>'+
+  '<path d="M84 112q6 5 12 0" fill="none" stroke="#4A3226" stroke-width="3" stroke-linecap="round"/>'+
+  petBlush(61,119,106)+
+  '<circle cx="90" cy="128" r="12" fill="#A85B2A"/>'+
+  '<path d="M78 124a12 8 0 0 1 24 0Z" fill="#D9A066"/>'+
+  '<ellipse cx="74" cy="129" rx="9" ry="7" fill="#F0D3A8"/><ellipse cx="106" cy="129" rx="9" ry="7" fill="#F0D3A8"/>';
+},
+glider:function(){return ''+
+  '<path class="wag-r" d="M122 134C150 138 162 114 151 94" fill="none" stroke="#A98BC0" stroke-width="12" stroke-linecap="round"/>'+
+  '<path d="M57 74C28 87 21 117 44 138C55 119 59 96 57 74Z" fill="#B7A3DE"/>'+
+  '<path d="M123 74C152 87 159 117 136 138C125 119 121 96 123 74Z" fill="#B7A3DE"/>'+
+  '<path d="M50 92q-12 16-6 34M130 92q12 16 6 34" fill="none" stroke="#EDE6F9" stroke-width="3.4" stroke-linecap="round" opacity=".8"/>'+
+  '<ellipse cx="62" cy="149" rx="15" ry="8" fill="#A98BC0"/><ellipse cx="118" cy="149" rx="15" ry="8" fill="#A98BC0"/>'+
+  '<ellipse cx="90" cy="114" rx="41" ry="37" fill="#C9B8E8"/>'+
+  '<ellipse cx="90" cy="123" rx="26" ry="24" fill="#FFF3DF"/>'+
+  '<circle cx="49" cy="42" r="21" fill="#B7A3DE"/><circle cx="131" cy="42" r="21" fill="#B7A3DE"/>'+
+  '<circle cx="49" cy="42" r="11" fill="#F6C6D3"/><circle cx="131" cy="42" r="11" fill="#F6C6D3"/>'+
+  '<circle cx="90" cy="68" r="41" fill="#DCCFF5"/>'+
+  '<ellipse cx="90" cy="79" rx="29" ry="25" fill="#FFF3DF"/>'+
+  petStar(90,39,10,"#E9B44C","twinkle")+
+  petEyes(73,107,70,6.4)+
+  '<ellipse cx="90" cy="83" rx="5" ry="4" fill="#E96A7E"/>'+
+  '<path d="M84 90q6 5 12 0" fill="none" stroke="#4A3226" stroke-width="3" stroke-linecap="round"/>'+
+  petBlush(59,121,84)+
+  petStar(90,121,14,"#E9B44C","twinkle")+
+  '<ellipse cx="72" cy="123" rx="10" ry="8" fill="#C9B8E8"/><ellipse cx="108" cy="123" rx="10" ry="8" fill="#C9B8E8"/>'+
+  petStar(30,56,7,"#F2CE9F","twinkle")+petStar(152,50,6,"#F2CE9F","twinkle");
+},
+shiba:function(){return ''+
+  '<path class="wag-r" d="M126 124C152 124 158 98 141 88C128 81 119 94 128 103" fill="none" stroke="#E8A15C" stroke-width="13" stroke-linecap="round"/>'+
+  '<circle cx="142" cy="88" r="7.5" fill="#FFF3DF"/>'+
+  '<ellipse cx="60" cy="149" rx="16" ry="8" fill="#FFF3DF"/><ellipse cx="120" cy="149" rx="16" ry="8" fill="#FFF3DF"/>'+
+  '<ellipse cx="90" cy="116" rx="45" ry="37" fill="#E8A15C"/>'+
+  '<path d="M52 48 44 12l36 18Z" fill="#E8A15C"/><path d="M128 48l8-36-36 18Z" fill="#E8A15C"/>'+
+  '<path d="M54 40l-4-17 19 10Z" fill="#F6C6A0"/><path d="M126 40l4-17-19 10Z" fill="#F6C6A0"/>'+
+  '<circle cx="90" cy="64" r="43" fill="#F0AA63"/>'+
+  '<ellipse cx="90" cy="83" rx="27" ry="19" fill="#FFF3DF"/>'+
+  '<ellipse cx="71" cy="49" rx="6.5" ry="4.2" fill="#FFF3DF"/><ellipse cx="109" cy="49" rx="6.5" ry="4.2" fill="#FFF3DF"/>'+
+  petEyes(71,109,64)+
+  '<ellipse cx="90" cy="76" rx="7.5" ry="5.5" fill="#4A3226"/>'+
+  '<path d="M90 82v4M82 88q8 6 16 0" fill="none" stroke="#4A3226" stroke-width="3" stroke-linecap="round"/>'+
+  '<path d="M83 91h14a7 8 0 0 1-14 0Z" fill="#F28CA0"/>'+
+  petBlush(58,122,78)+
+  '<path d="M62 98q28 13 56 0" fill="none" stroke="#DE7A5F" stroke-width="8" stroke-linecap="round"/>'+
+  '<path d="M68 102 77 86M112 102l-9-16" stroke="#5E9C8F" stroke-width="8" stroke-linecap="round"/>'+
+  '<path d="M63 100h54l6 43a9 9 0 0 1-9 10H66a9 9 0 0 1-9-10Z" fill="#5E9C8F"/>'+
+  '<rect x="100" y="108" width="17" height="11" rx="3" fill="#FFF3DF"/>'+
+  '<circle cx="105" cy="113.5" r="2.4" fill="#DE7A5F"/><path d="M110 111h4M110 115h4" stroke="#C99B6A" stroke-width="2" stroke-linecap="round"/>'+
+  '<rect x="75" y="126" width="30" height="19" rx="6" fill="none" stroke="#DFF0E8" stroke-width="3"/>'+
+  '<g fill="#DFF0E8"><ellipse cx="90" cy="138" rx="5" ry="4"/><circle cx="83" cy="132" r="2.4"/><circle cx="90" cy="130.5" r="2.4"/><circle cx="97" cy="132" r="2.4"/></g>'+
+  '<ellipse cx="55" cy="122" rx="10" ry="13" fill="#E8A15C" transform="rotate(16 55 122)"/>'+
+  '<ellipse cx="125" cy="122" rx="10" ry="13" fill="#E8A15C" transform="rotate(-16 125 122)"/>';
+},
+penguin:function(){return ''+
+  '<ellipse cx="63" cy="150" rx="17" ry="8" fill="#F2A03D"/><ellipse cx="117" cy="150" rx="17" ry="8" fill="#F2A03D"/>'+
+  '<ellipse cx="43" cy="110" rx="12" ry="27" fill="#46617F" transform="rotate(18 43 110)"/>'+
+  '<ellipse cx="90" cy="99" rx="48" ry="55" fill="#55779B"/>'+
+  '<ellipse cx="90" cy="115" rx="31" ry="39" fill="#FFFDF7"/>'+
+  '<ellipse cx="90" cy="61" rx="32" ry="28" fill="#FFFDF7"/>'+
+  petEyes(75,105,59)+
+  '<path d="M81 68h18l-9 11Z" fill="#F2A03D"/>'+
+  petBlush(60,120,71)+
+  '<path d="M57 47a33 25 0 0 1 66 0Z" fill="#33506E"/>'+
+  '<ellipse cx="90" cy="48" rx="37" ry="8.5" fill="#2A425C"/>'+
+  '<rect x="81" y="27" width="18" height="12" rx="2.5" fill="#FFFDF7"/>'+
+  '<path d="M82 29l8 6 8-6" fill="none" stroke="#33506E" stroke-width="2.2" stroke-linecap="round"/>'+
+  '<path d="M120 82 60 130" stroke="#8A5A3B" stroke-width="9" stroke-linecap="round"/>'+
+  '<g transform="rotate(-38 139 92)"><ellipse class="wave" cx="139" cy="92" rx="12" ry="27" fill="#46617F"/></g>'+
+  '<rect x="28" y="115" width="40" height="32" rx="9" fill="#B07B4F"/>'+
+  '<path d="M28 124a9 9 0 0 1 9-9h22a9 9 0 0 1 9 9v4H28Z" fill="#8A5A3B"/>'+
+  '<rect x="40" y="126" width="17" height="12" rx="2.5" fill="#FFFDF7"/>'+
+  '<path d="M41.5 128l7 5.5 7-5.5" fill="none" stroke="#B07B4F" stroke-width="2" stroke-linecap="round"/>';
+},
+rabbit:function(){return ''+
+  '<ellipse cx="63" cy="33" rx="13" ry="33" fill="#FFF7EE" stroke="#EAD9C4" stroke-width="2.5" transform="rotate(-9 63 33)"/>'+
+  '<ellipse cx="63" cy="36" rx="6.5" ry="24" fill="#F6C6D3" transform="rotate(-9 63 36)"/>'+
+  '<ellipse cx="126" cy="42" rx="13" ry="31" fill="#FFF7EE" stroke="#EAD9C4" stroke-width="2.5" transform="rotate(44 126 42)"/>'+
+  '<ellipse cx="126" cy="42" rx="6.5" ry="22" fill="#F6C6D3" transform="rotate(44 126 42)"/>'+
+  '<ellipse cx="60" cy="149" rx="16" ry="8" fill="#FFF7EE" stroke="#EAD9C4" stroke-width="2.5"/>'+
+  '<ellipse cx="120" cy="149" rx="16" ry="8" fill="#FFF7EE" stroke="#EAD9C4" stroke-width="2.5"/>'+
+  '<ellipse cx="60" cy="149" rx="7" ry="3.6" fill="#F6C6D3"/><ellipse cx="120" cy="149" rx="7" ry="3.6" fill="#F6C6D3"/>'+
+  '<ellipse cx="90" cy="124" rx="40" ry="33" fill="#FFF7EE" stroke="#EAD9C4" stroke-width="2.5"/>'+
+  '<rect x="65" y="102" width="11" height="20" rx="4" fill="#7FA98C"/><rect x="104" y="102" width="11" height="20" rx="4" fill="#7FA98C"/>'+
+  '<path d="M55 116q35 15 70 0l3 27a12 12 0 0 1-12 13H64a12 12 0 0 1-12-13Z" fill="#7FA98C"/>'+
+  '<circle cx="70.5" cy="120" r="4" fill="#E9B44C"/><circle cx="109.5" cy="120" r="4" fill="#E9B44C"/>'+
+  '<rect x="77" y="132" width="26" height="18" rx="6" fill="#6B9A79"/>'+
+  '<path d="M90 150l-6-13h12Z" fill="#F28C4B"/><path d="M90 137q-1-6-6-8M90 137q1-7 6-9" fill="none" stroke="#4F7D5E" stroke-width="3" stroke-linecap="round"/>'+
+  '<circle cx="90" cy="81" r="38" fill="#FFF7EE" stroke="#EAD9C4" stroke-width="2.5"/>'+
+  petEyes(74,106,81)+
+  '<path d="M86 89h8l-4 5Z" fill="#E96A7E"/>'+
+  '<path d="M82 97q8 5 16 0" fill="none" stroke="#4A3226" stroke-width="3" stroke-linecap="round"/>'+
+  '<rect x="84" y="99" width="12" height="10" rx="3" fill="#fff" stroke="#D9C6AE" stroke-width="2"/><path d="M90 100v8" stroke="#D9C6AE" stroke-width="2"/>'+
+  petBlush(60,120,93)+
+  '<path d="M63 56a27 19 0 0 1 54 0Z" fill="#EFC65E"/>'+
+  '<path d="M63 50h54v7H63Z" fill="#F2A08C"/>'+
+  '<ellipse cx="90" cy="57" rx="47" ry="11" fill="#E9B44C"/>'+
+  '<g fill="#F6A8BC"><circle cx="126" cy="43" r="5.5"/><circle cx="135" cy="49" r="5.5"/><circle cx="131" cy="58" r="5.5"/><circle cx="121" cy="58" r="5.5"/><circle cx="117" cy="49" r="5.5"/></g>'+
+  '<circle cx="126" cy="51" r="4.5" fill="#E9B44C"/>'+
+  '<path d="M127 134c1-14 2-24 4-34" fill="none" stroke="#4F7D5E" stroke-width="4" stroke-linecap="round"/>'+
+  '<ellipse cx="120" cy="118" rx="10" ry="5" fill="#7FA98C" transform="rotate(-32 120 118)"/>'+
+  '<path d="M119 82q1 16 12 18q11-2 12-18l-8 7q-4-9-8 0Z" fill="#E96A7E"/>'+
+  '<ellipse cx="56" cy="124" rx="10" ry="12" fill="#FFF7EE" stroke="#EAD9C4" stroke-width="2.5" transform="rotate(16 56 124)"/>'+
+  '<ellipse cx="126" cy="131" rx="10" ry="9" fill="#FFF7EE" stroke="#EAD9C4" stroke-width="2.5"/>';
+},
+fox:function(){return ''+
+  '<path class="wag-r" d="M124 142C158 134 166 96 147 70C152 104 140 124 120 130Z" fill="#E8834F"/>'+
+  '<path d="M147 70c4 15 3 30-3 43-7-14-6-30 3-43Z" fill="#FFF3DF"/>'+
+  '<ellipse cx="60" cy="149" rx="16" ry="8" fill="#6B4A36"/><ellipse cx="120" cy="149" rx="16" ry="8" fill="#6B4A36"/>'+
+  '<ellipse cx="90" cy="117" rx="44" ry="37" fill="#EE9257"/>'+
+  '<path d="M60 96 90 124v29H65a10 10 0 0 1-10-11Z" fill="#4F7D7A"/>'+
+  '<path d="M120 96 90 124v29h25a10 10 0 0 0 10-11Z" fill="#5E8C87"/>'+
+  '<path d="M66 98 90 122l24-24" fill="none" stroke="#FFF3DF" stroke-width="5" stroke-linecap="round"/>'+
+  '<rect x="63" y="140" width="54" height="10" rx="5" fill="#E9B44C"/>'+
+  '<path d="M53 46 40 6l40 22Z" fill="#EE9257"/><path d="M127 46l13-40-40 22Z" fill="#EE9257"/>'+
+  '<path d="M40 6l13 9-9 7Z" fill="#6B4A36"/><path d="M140 6l-13 9 9 7Z" fill="#6B4A36"/>'+
+  '<path d="M54 38l-6-19 20 11Z" fill="#FFF3DF"/><path d="M126 38l6-19-20 11Z" fill="#FFF3DF"/>'+
+  '<ellipse cx="90" cy="67" rx="46" ry="42" fill="#F29B5C"/>'+
+  '<path d="M48 76q10 28 42 31-26-8-34-34Z" fill="#FFF3DF"/>'+
+  '<path d="M132 76q-10 28-42 31 26-8 34-34Z" fill="#FFF3DF"/>'+
+  '<path d="M80 28q10-9 20 0-6 3-10 9-4-6-10-9Z" fill="#E8834F"/>'+
+  petEyes(71,109,65)+
+  '<ellipse cx="90" cy="81" rx="7" ry="5.2" fill="#4A3226"/>'+
+  '<path d="M82 90q8 6 16 0" fill="none" stroke="#4A3226" stroke-width="3" stroke-linecap="round"/>'+
+  petBlush(57,123,79)+
+  '<path class="steam" d="M80 104q-4-7 0-13M99 104q4-7 0-13" fill="none" stroke="#8FB6C9" stroke-width="3.6" stroke-linecap="round"/>'+
+  '<ellipse cx="90" cy="137" rx="25" ry="5.5" fill="#FFF7E8" stroke="#D9C6AE" stroke-width="2"/>'+
+  '<path d="M69 114h42q-2 20-21 20t-21-20Z" fill="#7FA98C"/>'+
+  '<ellipse cx="90" cy="114" rx="21" ry="5.5" fill="#C98A4B"/>'+
+  '<path d="M76 124q14 6 28 0" fill="none" stroke="#E2EFE3" stroke-width="3.4" stroke-linecap="round"/>'+
+  '<ellipse cx="67" cy="123" rx="10" ry="8" fill="#EE9257"/><ellipse cx="113" cy="123" rx="10" ry="8" fill="#EE9257"/>';
+},
+panda:function(){return ''+
+  '<circle cx="51" cy="43" r="18" fill="#3A3230"/><circle cx="129" cy="43" r="18" fill="#3A3230"/>'+
+  '<circle cx="51" cy="43" r="9" fill="#6B5A52"/><circle cx="129" cy="43" r="9" fill="#6B5A52"/>'+
+  '<ellipse cx="59" cy="150" rx="17" ry="8" fill="#3A3230"/><ellipse cx="121" cy="150" rx="17" ry="8" fill="#3A3230"/>'+
+  '<ellipse cx="90" cy="118" rx="45" ry="37" fill="#FFFDF7" stroke="#E5D8C8" stroke-width="2.5"/>'+
+  '<ellipse cx="47" cy="116" rx="12" ry="24" fill="#3A3230" transform="rotate(20 47 116)"/>'+
+  '<ellipse cx="133" cy="116" rx="12" ry="24" fill="#3A3230" transform="rotate(-20 133 116)"/>'+
+  '<circle cx="90" cy="69" r="44" fill="#FFFDF7" stroke="#E5D8C8" stroke-width="2.5"/>'+
+  '<ellipse cx="71" cy="65" rx="11" ry="15" fill="#3A3230" transform="rotate(-18 71 65)"/>'+
+  '<ellipse cx="109" cy="65" rx="11" ry="15" fill="#3A3230" transform="rotate(18 109 65)"/>'+
+  '<g class="blink"><circle cx="72" cy="64" r="4.6" fill="#fff"/><circle cx="108" cy="64" r="4.6" fill="#fff"/>'+
+  '<circle cx="72" cy="64.6" r="2.4" fill="#3A3230"/><circle cx="108" cy="64.6" r="2.4" fill="#3A3230"/></g>'+
+  '<ellipse cx="90" cy="81" rx="6.5" ry="4.8" fill="#3A3230"/>'+
+  '<path d="M82 90q8 6 16 0" fill="none" stroke="#4A3226" stroke-width="3" stroke-linecap="round"/>'+
+  petBlush(58,122,82)+
+  '<circle cx="64" cy="30" r="17" fill="#FFFDF7" stroke="#E5D8C8" stroke-width="2.5"/>'+
+  '<circle cx="116" cy="30" r="17" fill="#FFFDF7" stroke="#E5D8C8" stroke-width="2.5"/>'+
+  '<circle cx="90" cy="24" r="20" fill="#FFFDF7" stroke="#E5D8C8" stroke-width="2.5"/>'+
+  '<rect x="61" y="36" width="58" height="15" rx="7" fill="#FFFDF7" stroke="#E5D8C8" stroke-width="2.5"/>'+
+  '<rect x="61" y="45" width="58" height="5" fill="#F2A08C"/>'+
+  '<path d="M68 105h44l-22 21Z" fill="#E96A7E"/><circle cx="90" cy="107" r="6.5" fill="#D94F68"/>'+
+  '<path d="M74 125a16 12 0 0 1 32 0Z" fill="#FFFDF7" stroke="#E5D8C8" stroke-width="2.5"/>'+
+  '<path d="M84 117q6-5 12 0" fill="none" stroke="#F2A08C" stroke-width="3" stroke-linecap="round"/>'+
+  '<path d="M62 127h56l-6 25a6 6 0 0 1-6 5H74a6 6 0 0 1-6-5Z" fill="#D9B183"/>'+
+  '<ellipse cx="90" cy="127" rx="28" ry="7" fill="#C99B6A"/>'+
+  '<path d="M74 134v16M90 136v17M106 134v16" stroke="#B98A5E" stroke-width="3.4" stroke-linecap="round"/>'+
+  '<ellipse cx="60" cy="136" rx="11" ry="9" fill="#3A3230"/><ellipse cx="120" cy="136" rx="11" ry="9" fill="#3A3230"/>';
+},
+conductor:function(){return ''+
+  '<ellipse cx="141" cy="128" rx="20" ry="27" fill="#7E8C94" transform="rotate(-24 141 128)"/>'+
+  '<path d="M132 112q12 6 15 18M126 128q12 4 18 14" fill="none" stroke="#93A1A8" stroke-width="4" stroke-linecap="round"/>'+
+  '<ellipse cx="59" cy="150" rx="17" ry="8" fill="#6E7C84"/><ellipse cx="121" cy="150" rx="17" ry="8" fill="#6E7C84"/>'+
+  '<ellipse cx="56" cy="35" rx="11" ry="23" fill="#93A1A8" transform="rotate(-14 56 35)"/>'+
+  '<ellipse cx="124" cy="35" rx="11" ry="23" fill="#93A1A8" transform="rotate(14 124 35)"/>'+
+  '<ellipse cx="56" cy="37" rx="5.5" ry="15" fill="#F6C6D3" transform="rotate(-14 56 37)"/>'+
+  '<ellipse cx="124" cy="37" rx="5.5" ry="15" fill="#F6C6D3" transform="rotate(14 124 37)"/>'+
+  '<ellipse cx="90" cy="103" rx="52" ry="55" fill="#93A1A8"/>'+
+  '<ellipse cx="90" cy="119" rx="33" ry="38" fill="#FFF3DF"/>'+
+  '<path d="M41 82Q36 132 61 152h14Q57 120 60 80Z" fill="#33506E"/>'+
+  '<path d="M139 82q5 50-20 70h-14q18-32 15-72Z" fill="#33506E"/>'+
+  '<circle cx="66" cy="116" r="4" fill="#E9B44C"/><circle cx="68" cy="133" r="4" fill="#E9B44C"/>'+
+  '<circle cx="114" cy="116" r="4" fill="#E9B44C"/><circle cx="112" cy="133" r="4" fill="#E9B44C"/>'+
+  '<path d="M72 126l8-7 8 7M94 126l8-7 8 7M83 141l8-7 8 7" fill="none" stroke="#93A1A8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'+
+  petEyes(67,113,65,5.2)+
+  '<path d="M84 74h12l-6 6Z" fill="#6E7C84"/>'+
+  '<path d="M80 86q10 7 20 0" fill="none" stroke="#4A3226" stroke-width="3" stroke-linecap="round"/>'+
+  '<path d="M54 76l-16-3M55 84l-15 3M126 76l16-3M125 84l15 3" stroke="#E8E2D6" stroke-width="2.6" stroke-linecap="round"/>'+
+  petBlush(56,124,82)+
+  '<path d="M59 45a31 23 0 0 1 62 0Z" fill="#33506E"/>'+
+  '<rect x="59" y="41" width="62" height="9" fill="#2A425C"/>'+
+  '<ellipse cx="90" cy="51" rx="35" ry="7.5" fill="#22364C"/>'+
+  '<path d="M64 33q10 5 18 2M116 33q-10 5-18 2" fill="none" stroke="#E9B44C" stroke-width="3.4" stroke-linecap="round"/>'+
+  '<circle cx="90" cy="31" r="9" fill="#E9B44C"/>'+
+  petStar(90,31,5.5,"#33506E")+
+  '<path d="M73 93 90 109l17-16" fill="none" stroke="#E9B44C" stroke-width="3.2" stroke-linecap="round"/>'+
+  '<rect x="82" y="107" width="16" height="10" rx="5" fill="#E9B44C"/><circle cx="93" cy="112" r="2.6" fill="#B97F16"/>'+
+  '<g transform="rotate(14 137 117)"><rect x="121" y="105" width="32" height="22" rx="3.5" fill="#FFF7E8" stroke="#D9C6AE" stroke-width="2"/>'+
+  '<rect x="121" y="105" width="32" height="7" fill="#F2A08C"/>'+
+  '<circle cx="130" cy="120" r="2.2" fill="#C99B6A"/><circle cx="138" cy="120" r="2.2" fill="#C99B6A"/><circle cx="146" cy="120" r="2.2" fill="#C99B6A"/></g>'+
+  '<ellipse cx="49" cy="124" rx="11" ry="14" fill="#7E8C94" transform="rotate(18 49 124)"/>'+
+  '<ellipse cx="129" cy="129" rx="11" ry="9" fill="#7E8C94"/>';
+}
+};
+function petSVG(id,label){
+  return '<svg viewBox="0 0 180 160" '+(label?'role="img" aria-label="'+label+'"':'aria-hidden="true"')+'>'+
+    '<ellipse cx="90" cy="151" rx="47" ry="8" fill="#8A5A3B" opacity=".18"/>'+
+    '<g class="pet-bob">'+PET_ART[id]()+'</g></svg>';
+}
+
+function plotSVG(stage){
+  if(stage===0)return '<svg viewBox="0 0 60 60"><path d="M14 46h32" stroke="#8A6A4E" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 7"/></svg>';
+  if(stage===1)return '<svg viewBox="0 0 60 60"><path d="M30 50V34M30 38c0-8-6-13-15-13 0 9 5 14 15 13Zm0-4c0-8 6-13 15-13 0 9-5 14-15 13Z" fill="none" stroke="#4F7D5E" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  if(stage===2)return '<svg viewBox="0 0 60 60"><path d="M30 52V30M30 36c-8 1-15-4-17-13 9-1 16 4 17 13Zm0-6c8 1 15-4 17-13-9-1-16 4-17 13Z" fill="#7FA98C"/><circle cx="30" cy="42" r="7" fill="#F6C6D3"/><path d="M25 37q5-3 10 0" fill="none" stroke="#4F7D5E" stroke-width="3" stroke-linecap="round"/></svg>';
+  return '<svg viewBox="0 0 60 60"><path d="M30 16c9-3 16 2 16 10 0 11-10 22-16 22S14 37 14 26c0-8 7-13 16-10Z" fill="#E96A7E"/><path d="M30 16c0-5 2-8 7-10M21 10c2 3 5 5 9 6 4-1 7-3 9-6" fill="none" stroke="#4F7D5E" stroke-width="3.4" stroke-linecap="round"/><g fill="#FFE3E9"><circle cx="24" cy="27" r="1.7"/><circle cx="36" cy="27" r="1.7"/><circle cx="30" cy="35" r="1.7"/><circle cx="24" cy="40" r="1.7"/><circle cx="36" cy="40" r="1.7"/></g></svg>';
+}
+
+function route(page){
+ $('cottage').hidden=page!=='home'
+ $('garden').hidden=page!=='garden'
+ $('garden').open=page==='garden'
+ panel.hidden=page==='garden'||page==='home'
+ document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('on',b.dataset.goto===page))
+ window.scrollTo(0,0)
+}
+function focusPanel(){
+ route('home');panel.hidden=false
+ requestAnimationFrame(()=>panel.scrollIntoView({block:'start'}))
+}
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{
+ let page=b.dataset.goto
+ if(page==='shop')return market()
+ if(page==='learn')return studyHub()
+ if(page==='garden'){save();route(page);return}
+ home()
+})
+function home(){save();route('home');panel.innerHTML='';if(s.pal==null)choose(false)}
+function progressCard(){
+ let n=s.prep1.seen.length,t=prep.total,pct=Math.round(n*100/t)
+ return '<div class="ring-row">'+"<svg class=\"ring\" viewBox=\"0 0 84 84\" role=\"img\" aria-label=\"完成進度 38%\">\n          <circle class=\"track\" cx=\"42\" cy=\"42\" r=\"36\" fill=\"none\" stroke-width=\"10\"/>\n          <circle class=\"prog\" cx=\"42\" cy=\"42\" r=\"36\" fill=\"none\" stroke-width=\"10\"\n            stroke-dasharray=\"226\" stroke-dashoffset=\"140\" transform=\"rotate(-90 42 42)\"/>\n          <text x=\"42\" y=\"48\" text-anchor=\"middle\">38%</text>\n        </svg>".replaceAll('38%',pct+'%').replace('offset="140"','offset="'+Math.round(226*(1-n/t))+'"')+'<div><b>N5 自習室</b><br>已練習 '+n+' / '+t+' 題<br><small>'+(s.prep1.pending?'有未完成的回合':'14 類練習與全科模考')+'</small></div></div>'
+}
+
 const $=id=>document.getElementById(id), panel=$('panel'),cat=$('cat'),key='hiyori1'
 let s={coins:10,heart:0,food:1,item:0,owned:[0],done:[],wrong:[],day:'',n:0},timer
 try{Object.assign(s,JSON.parse(localStorage.getItem(key)))}catch{}
@@ -15,13 +761,20 @@ function gardenWord(){return stages[s.grow].split(' ')[1].split('・')[0]}
 function gardenUI(){
 let i=s.grow
 $('gtitle').textContent='草莓花園　'+stages[i].split(' ')[0]+' '+i+'/4　💧 '+s.water+(i===4?'　可收成':'')
-$('plot').innerHTML='<h2>'+stages[i]+'</h2><progress max=4 value='+i+'></progress><p>答對一題得一滴水 · 已收成 '+s.crops+' 次</p><div class=row><button onclick="speak(gardenWord())">🔊 聽日文</button><button id=tend onclick="tend()" '+(!s.water&&i<4?'disabled style="opacity:.6"':'')+'>'+(i===4?'收成 +3 餵食券':s.water?'澆水一次':'等待水滴')+'</button></div><p>收成後自動播種，多的水滴會保留。</p>'
+$('plot').innerHTML=plotSVG([0,1,2,2,3][i])+'<h2>'+stages[i]+'</h2><progress max=4 value='+i+'></progress><p>答對一題得一滴水 · 已收成 '+s.crops+' 次</p><div class=row><button onclick="speak(gardenWord())">🔊 聽日文</button><button id=tend onclick="tend()" '+(!s.water&&i<4?'disabled style="opacity:.6"':'')+'>'+(i===4?'收成 +3 餵食券':s.water?'澆水一次':'等待水滴')+'</button></div><p>收成後自動播種，多的水滴會保留。</p>'
 }
 function tend(){if(s.grow===4){s.grow=0;s.crops++;s.food+=3;react('love','🍓','收成成功！餵食券 +3')}else if(s.water){s.water--;s.grow++}else return;save()}
 function save(){gardenUI();decorate();
-let d=new Date().toDateString();if(s.day!==d){s.day=d;s.n=0}
-$('stats').textContent='Lv.'+(1+Math.floor(s.done.length/10))+'　♥ '+s.heart+'　🪙 '+s.coins
-$('food').textContent='🥣 餵食 '+s.food
+sunrise()
+$('stats').textContent='Lv.'+(1+Math.floor(s.done.length/10))
+$('heartNum').textContent=s.heart
+$('coinNum').textContent=s.coins.toLocaleString()
+$('food').textContent='餵食券 '+s.food
+$('affNum').textContent=Math.min(100,s.heart)
+$('affBar').style.width=Math.min(100,s.heart)+'%'
+$('partnerMood').textContent=s.pal==null?'選擇你的第一位夥伴':'連續登入 '+s.streak+' 天 · 今日答對 '+s.n+' 題'
+$('completion').textContent='已練習 '+(s.prep1?.seen.length||0)+' 題'
+document.querySelector('.navbtn .dot').hidden=s.grow!==4
 $('item').textContent=goods[s.item].split(' ')[0]
 try{localStorage.setItem(key,JSON.stringify(s));$('warn').textContent='已存在此瀏覽器 · 點夥伴摸摸牠'}catch{$('warn').textContent='目前無法保存，請用一般瀏覽器開啟'}
 }
@@ -49,7 +802,7 @@ if(m)note(m,1.2,.21,'sine');if(j%2===0)note(c[[0,1,2,1][j/2]],1.1,.13,'triangle'
 seq=setInterval(tick,330)}
 ac.onstatechange=musicState;ac.resume().then(musicState).catch(musicState)}catch{$('music').textContent='音訊未支援'}}
 function speak(t){try{if(bus){bus.gain.value=.04;clearTimeout(duck);duck=setTimeout(()=>bus.gain.value=.32,3800)}let u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{$('warn').textContent='請開啟裝置的日語語音'}}
-function portrait(i,thumb=false){
+function portrait(i,thumb=false){if(i<3)return petSVG(["cat","hedgehog","glider"][i],pals[i]);
 let src=i?art(i):original.split('<span')[0]
 if(thumb)src=src.replace(/id=["']?(face|eyes|tail)["']?/g,'')
 
@@ -67,16 +820,19 @@ const costs=[0,0,0,30,50,70,90,120,150],rooms=[
 ['薄荷森林',40,'#c5eadb','#eac59b','#dbf6ef','#70b49a','#71b6a3','🍄'],
 ['浪花海岸',60,'#bee6fa','#ffe4b7','#91d9fc','#47b6c8','#63adc8','🐚'],
 ['星月閣樓',80,'#aca0dc','#dbbde2','#554987','#8877bd','#ac73b4','🔭']]
-const plant=$('leftDecor').innerHTML
+const plant=document.querySelector('.plant').innerHTML
 s.friends??=[0,1,2];if(s.pal!=null&&!s.friends.includes(s.pal))s.friends.push(s.pal)
 s.rooms??=[0];s.room??=0;s.story=true
 function decorate(){
 let [name,c,w,f,sky,h,r,icon]=rooms[s.room]
-$('room').setAttribute('style','background:linear-gradient('+w+', '+w+' 65%, '+r+' 65% 68%, '+f+' 68%, #fff1d988),'+f)
-$('sky').setAttribute('fill',sky);$('hill').setAttribute('fill',h);$('rug').setAttribute('stroke',r)
-$('leftDecor').innerHTML=s.room?'<ellipse cx="48" cy="198" rx="36" ry="7" fill="#64332d22"/><rect x="17" y="169" rx="8" width="62" height="28" fill="'+r+'"/><rect x="11" y="162" width="74" height="10" rx="5" fill="#fff7e9"/><text x="48" y="157" text-anchor="middle" font-size="55">'+icon+'</text><text x="48" y="191" text-anchor="middle" fill="#fff">✦</text>':plant
+$('room').style.background=s.room?w:''
+document.querySelector('.floor').style.background=s.room?f:''
+document.querySelector('.window').style.background=s.room?'linear-gradient('+sky+' 70%,'+h+' 70%)':''
+document.querySelector('.rug').style.background=s.room?r:''
+document.querySelector('.plant').hidden=!!s.room
+$('theme').textContent=s.room?icon:''
 }
-function market(p=true,msg=''){
+function market(p=true,msg=''){route('shop');
 let owned=p?s.friends:s.rooms
 panel.innerHTML='<div class=row><b>小日子商店 · 🪙 '+s.coins+'</b><button onclick="home()">回小屋</button></div><div class=row><button class="'+(p?'mint':'')+'" onclick="market()">夥伴</button><button class="'+(!p?'mint':'')+'" onclick="market(false)">背景</button><button onclick="shop()">展示櫃</button></div><p role=status>'+(msg||(p?'神祕夥伴 · 購買後揭曉模樣':'換背景，左側擺飾也會換'))+'</p><div class=grid>'+(p?pals:rooms).map((x,i)=>{
 let have=owned.includes(i),price=p?costs[i]:x[1],active=i===(p?s.pal:s.room)
@@ -96,19 +852,19 @@ if(p){s.pal=i;draw();save();choose();react('love','💕','歡迎 '+pals[i]+'！'
 else{s.room=i;save();market(false,'已換上 '+rooms[i][0])}
 }
 
-function draw(){let i=s.pal||0;cat.innerHTML=portrait(i)+'<span id=pop></span>';cat.setAttribute('aria-label','摸摸'+pals[i]);$('choose').textContent='🐾 '+pals[i]+' ▾'}
-function choose(){clearTimeout(timer);cat.className='';$('pop').textContent='';$('say').textContent='どの子にする？選一位小夥伴';panel.innerHTML='<b>今天想跟誰學日文？</b><div class=grid style="grid-template-columns:repeat(3,1fr);gap:6px">'+pals.map((x,i)=>!s.friends.includes(i)?'':'<button style="font-size:13px;padding:5px 1px" onclick="adopt('+i+')">'+portrait(i,true)+x+'</button>').join('')+'</div><button class=main onclick="market()">🛍 解鎖夥伴 · 已有 '+s.friends.length+' / 9</button><small>隨時可換夥伴，共用進度和親密度</small>'}
+function draw(){let i=s.pal||0;cat.innerHTML=portrait(i)+(s.pal==null?"":'<span aria-hidden=true style="position:absolute;top:1%;right:13%;font-size:clamp(20px,7vw,32px);pointer-events:none">'+charms[buddy().wear]+'</span>')+'<span id=pop></span>';cat.setAttribute('aria-label','摸摸'+pals[i]);$('choose').textContent='🐾 '+pals[i]+' ▾'}
+function choose(scroll=true){if(scroll)focusPanel();else{route('home');panel.hidden=false}clearTimeout(timer);cat.className='';$('pop').textContent='';$('say').textContent='どの子にする？選一位小夥伴';panel.innerHTML='<b>今天想跟誰學日文？</b><div class=grid style="grid-template-columns:repeat(3,1fr);gap:6px">'+pals.map((x,i)=>!s.friends.includes(i)?'':'<button style="font-size:13px;padding:5px 1px" onclick="adopt('+i+')">'+portrait(i,true)+x+'</button>').join('')+'</div><button class=main onclick="market()">🛍 解鎖夥伴 · 已有 '+s.friends.length+' / 9</button><small>隨時可換夥伴，共用進度和親密度</small>'}
 function adopt(i){if(!s.friends.includes(i))return;s.pal=i;draw();save();if(s.mute===false)syncMusic();feed()}
 let target=-1
 const meal=['🍎蘋果','🍓草莓','🍊橘子','🍞麵包','🍚白飯','🥚雞蛋'],names=['りんご','いちご','みかん','パン','ごはん','たまご']
 for(let pair of '🍌香蕉:バナナ 🍇葡萄:ぶどう 🍑桃子:もも 🍐梨子:なし 🍉西瓜:すいか 🍍鳳梨:パイナップル 🍈哈密瓜:メロン 🍒櫻桃:さくらんぼ 🥕胡蘿蔔:にんじん 🥒小黃瓜:きゅうり 🍅番茄:トマト 🥔馬鈴薯:じゃがいも 🌽玉米:とうもろこし 🍙飯糰:おにぎり 🍣壽司:すし 🍜拉麵:ラーメン 🍛咖哩飯:カレーライス 🍕披薩:ピザ 🍔漢堡:ハンバーガー 🍮布丁:プリン 🍰蛋糕:ケーキ 🍪餅乾:クッキー 🍫巧克力:チョコレート 🍦冰淇淋:アイスクリーム'.split(' ')){let [a,b]=pair.split(':');meal.push(a);names.push(b)}
 function line(){return 'おなかがすいた！'+names[target]+'が食べたい！'}
-function feed(){if(s.pal==null)return choose();target=s.dish||0;let a=[target];while(a.length<4){let r=Math.floor(Math.random()*meal.length);if(!a.includes(r))a.splice(Math.floor(Math.random()*(a.length+1)),0,r)}
+function feed(){focusPanel();if(s.pal==null)return choose();target=s.dish||0;let a=[target];while(a.length<4){let r=Math.floor(Math.random()*meal.length);if(!a.includes(r))a.splice(Math.floor(Math.random()*(a.length+1)),0,r)}
 react('love','💭','おなかがすいた！肚子餓了');panel.innerHTML='<div class=row><button onclick="home()">‹ 學習</button><b>點餐遊戲</b><button onclick="speak(line())">🔊 重聽</button></div><h2 lang=ja>'+names[target]+'が<ruby>食<rt>た</rt></ruby>べたい！</h2><div class=grid>'+a.map(i=>'<button onclick="serve('+i+',this)">'+meal[i]+'</button>').join('')+'</div><div id=hint>選出夥伴想吃的食物</div><details><summary>💡 看中文提示</summary>肚子餓了！我想吃'+meal[target].slice(2)+'！</details><small>幻想點餐遊戲，非真實動物食譜</small>';speak(line())}
 function serve(i,b){if(target<0)return;if(i!==target){b.disabled=true;b.className='bad';$('hint').textContent=meal[i]+' 是 '+names[i]+'，再試一次';speak(names[i]);return}
-target=-1;s.heart++;let reward=s.food>0;if(reward){s.food--;s.coins+=2}s.dish=(i+1+Math.floor(Math.random()*(meal.length-1)))%meal.length;save();react('eat',Array.from(meal[i])[0],'おいしい！好好吃');speak('ありがとう！おいしい！');panel.innerHTML='<h2>'+meal[i]+' · '+names[i]+'</h2>親密度 +1 '+(reward?'使用餵食券，金幣 +2':'')+'<div class=grid><button onclick="home()">去學習</button><button onclick="feed()">再餵一次</button></div>'}
+target=-1;sunrise();s.fed=true;s.heart++;let reward=s.food>0;if(reward){s.food--;s.coins+=2}s.dish=(i+1+Math.floor(Math.random()*(meal.length-1)))%meal.length;save();react('eat',Array.from(meal[i])[0],'おいしい！好好吃');speak('ありがとう！おいしい！');panel.innerHTML='<h2>'+meal[i]+' · '+names[i]+'</h2>親密度 +1 '+(reward?'使用餵食券，金幣 +2':'')+'<div class=grid><button onclick="home()">去學習</button><button onclick="feed()">再餵一次</button></div>'}
 
-setInterval(()=>{if(!cat.className&&!matchMedia('(prefers-reduced-motion: reduce)').matches){cat.style.left=[20,33,46].filter(x=>x+'%'!==cat.style.left)[Math.floor(Math.random()*2)]+'%';cat.className='walk';setTimeout(()=>{if(cat.className==='walk')cat.className=''},2050)}},6500)
+setInterval(()=>{if(!cat.className&&!matchMedia('(prefers-reduced-motion: reduce)').matches){cat.style.left=[42,50,58].filter(x=>x+'%'!==cat.style.left)[Math.floor(Math.random()*2)]+'%';cat.className='walk';setTimeout(()=>{if(cat.className==='walk')cat.className=''},2050)}},6500)
 const hira='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん',rom='a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n'.split(' ')
 let data=[...[0,96].flatMap((d,k)=>[...hira].map((x,i)=>[String.fromCharCode(x.charCodeAt(0)+d),rom[i],k])),
 ...'ねこ貓 いぬ狗 うさぎ兔子 とり鳥 さかな魚 うま馬 うし牛 ぶた豬 ぞう大象 くま熊 りんご蘋果 みかん橘子 いちご草莓 みず水 おちゃ茶 ごはん飯 パン麵包 たまご雞蛋 にく肉 やさい蔬菜 いえ家 へや房間 まど窗戶 つくえ桌子 いす椅子 かぎ鑰匙 ほん書 かばん包包 とけい時鐘 かさ雨傘 あさ早晨 ひる中午 よる晚上 きょう今天 あした明天 きのう昨天 まいにち每天 いま現在 じかん時間 あさって後天 はは母親 ちち父親 あに哥哥 あね姊姊 おとうと弟弟 いもうと妹妹 ともだち朋友 せんせい老師 がくせい學生 こども孩子 がっこう學校 えき車站 みせ商店 こうえん公園 びょういん醫院 ぎんこう銀行 くるま汽車 でんしゃ電車 じてんしゃ腳踏車 バス公車 はな花 き樹 やま山 かわ河 うみ海 そら天空 あめ雨 ゆき雪 かぜ風 てんき天氣 あかい紅色的 あおい藍色的 しろい白色的 くろい黑色的 おおきい大的 ちいさい小的 かわいい可愛的 おいしい好吃的 たのしい開心的 やすい便宜的 たべる吃 のむ喝 みる看 きく聽 よむ讀 かく寫 はなす說話 いく去 くる來 かえる回家 ねる睡覺 おきる起床 あそぶ玩 まつ等待 かう買 あるく走路 はしる跑步 およぐ游泳 あう見面 やすむ休息'.split(' ').map(x=>[...x.match(/^([^一-龥]+)(.+)$/).slice(1),2])]
@@ -206,9 +962,9 @@ function retry(){return s.misses.length?'<button onclick="exam(true)">複習考�
 function gradeQ(i){if(graded)return;graded=true;let id=paper[pos],a=bank[id],ans=a[1].split(' ')[0],ok=choices[i]===ans
 panel.querySelectorAll('.grid button').forEach((b,j)=>{b.disabled=true;b.className=choices[j]===ans?'good':j===i?'bad':''})
 s.misses=s.misses.filter(v=>v!==id)
-if(ok){score++;s.coins+=2;s.water++}else s.misses.push(id)
+if(ok){credit();score++;s.coins+=2;s.water++}else s.misses.push(id)
 save();pos++;$('feedback').innerHTML='<b>'+(ok?'答對了 💧 +1':'正解：'+ans)+'</b><p>'+a[2]+'</p><button class=main onclick="showQ()">'+(pos===paper.length?'看成績':'下一題')+'</button>'}
-function home(){save();panel.innerHTML='<button class=main style="background:#dbedce;color:#4d4935" onclick="prep.open()">🌸 N5 自習室 · 14 類練習與全科模考</button>'+(s.pal==null?'':'<button class=main onclick=feed()>'+pals[s.pal]+'：おなかがすいた！點我點餐</button>')+'<div class=row><b>今日練習　'+s.n+' / 5</b><small>已答對 '+s.done.filter(j=>j>=92).length+' / '+(data.length-92)+'</small></div><progress max=5 value='+s.n+'></progress><div class=grid>'+modes.map((x,i)=>'<button onclick="start('+i+')">'+x+'<br><small>'+(i===3?s.wrong.length+' 題':s.done.filter(j=>j>=92&&data[j][2]===i).length+' / '+[16,16,100][i])+'</small></button>').join('')+'</div><small>選一項開始 · 每回合 5 題</small><button class=main onclick="exam()">雙語暖身 · 9 題</button><p>文字語彙、文法、閱讀各 3 題 · 最佳 '+(s.best||0)+'/9</p>'+retry()+''}
+function studyHub(){save();route("learn");panel.innerHTML=progressCard()+'<button class=main style="background:#dbedce;color:#4d4935" onclick="prep.open()">🌸 N5 自習室 · 14 類練習與全科模考</button><button class=main onclick=journal()>🌱 成長衣櫃 · 每日任務　連續 '+s.streak+' 天</button>'+(s.pal==null?'':'<button class=main onclick=feed()>'+pals[s.pal]+'：おなかがすいた！點我點餐</button>')+'<div class=row><b>今日練習　'+s.n+' / 5</b><small>已答對 '+s.done.filter(j=>j>=92).length+' / '+(data.length-92)+'</small></div><progress max=5 value='+s.n+'></progress><div class=grid>'+modes.map((x,i)=>'<button onclick="start('+i+')">'+x+'<br><small>'+(i===3?s.wrong.length+' 題':s.done.filter(j=>j>=92&&data[j][2]===i).length+' / '+[16,16,100][i])+'</small></button>').join('')+'</div><small>選一項開始 · 每回合 5 題</small><button class=main onclick="exam()">雙語暖身 · 9 題</button><p>文字語彙、文法、閱讀各 3 題 · 最佳 '+(s.best||0)+'/9</p>'+retry()+''}
 function shop(){panel.innerHTML='<button onclick="market()">‹ 商店</button> <b>小屋展示櫃</b><div class=grid>'+goods.map((x,i)=>'<button onclick="buy('+i+')">'+x+'<br><small>'+(s.item===i?'展示中':s.owned.includes(i)?'換上':'購買 🪙 '+i*5)+'</small></button>').join('')+'</div><button onclick="home()">回到學習</button>'}
 function buy(i){if(!s.owned.includes(i)){if(s.coins<i*5)return react('','','再練習幾題賺金幣吧');s.coins-=i*5;s.owned.push(i)}s.item=i;save();shop()}
 function start(i){mode=i;count=0;next()}
@@ -223,10 +979,30 @@ panel.innerHTML='<div class=row><button onclick="home()">‹ 返回</button><b>'
 function voice(){speak(data[q][0].replace('（　）',locked?data[q][1]:'、'))}
 function answer(i){if(locked)return;locked=true;save();count++;let [jp,ans]=data[q],ok=opts[i]===ans
 panel.querySelectorAll('.grid button').forEach((b,j)=>{b.disabled=true;b.className=opts[j]===ans?'good':j===i?'bad':''})
-if(ok){s.water++;s.coins+=2;s.food++;s.n++;if(!s.done.includes(q))s.done.push(q);s.wrong=s.wrong.filter(x=>x!==q);react('love','✨','すごい！好厲害')}else if(!s.wrong.includes(q))s.wrong.push(q)
+if(ok){s.water++;s.coins+=2;s.food++;credit();if(!s.done.includes(q))s.done.push(q);s.wrong=s.wrong.filter(x=>x!==q);react('love','✨','すごい！好厲害')}else if(!s.wrong.includes(q))s.wrong.push(q)
 save();$('msg').innerHTML=(ok?'💧 +1　金幣 +2　餵食券 +1':'再記一次，已收進錯題')+'<br>'+(data[q][4]?jp.replace('（　）',ans)+'<p>'+data[q][4]+'</p>':jp+' · '+ans)+'<button class=main onclick="next()">'+(count===5?'完成練習':'下一題')+'</button>'}
 document.addEventListener('click',e=>{if((!ac||ac.state!=='running')&&s.mute===false&&s.pal!=null&&!e.target.closest('#music'))syncMusic()})
-musicState();draw();save();if(s.pal==null)choose();else home()
+const charms=['','🎀','🌼','👑','🎓'],limitsXP=[0,10,30,60,100]
+function sunrise(now=new Date()){
+ const day=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000
+ if(s.day!==now.toDateString()){s.day=now.toDateString();s.n=0}
+ if(s.visit!==day){
+ s.streak=s.visit===day-1?s.streak+1:1;s.visit=day;s.fed=false;s.claimed=false
+ }
+ s.pets??={}
+}
+function buddy(){return s.pets[s.pal]??={xp:0,wear:0}}
+function credit(){sunrise();s.n++;if(s.pal!=null)buddy().xp++}
+function journal(){focusPanel();
+ save()
+ if(s.pal==null)return choose()
+ const p=buddy(),lv=limitsXP.filter(v=>p.xp>=v).length
+ panel.innerHTML='<div class=row><button onclick="home()">‹ 小屋</button><b>連續登入 '+s.streak+' 天</b></div><h2>今日約定</h2><p>答對 '+Math.min(5,s.n)+' / 5 題　'+(s.fed?'✅':'○')+' 完成一次點餐</p><button class=main '+(s.claimed||s.n<5||!s.fed?'disabled':'')+' onclick="collectDaily()">'+(s.claimed?'今天已領取':'領取 5 金幣 ＋ 1 份飼料')+'</button><h2>'+pals[s.pal]+' · 成長 Lv.'+lv+'</h2><progress value="'+p.xp+'" max="'+(limitsXP[lv]||100)+'"></progress><p>每答對一題 ＋1 經驗 · '+p.xp+(lv<5?' / '+limitsXP[lv]:' · 已滿級')+'</p><div class=grid>'+charms.map((c,i)=>'<button '+(i>=lv?'disabled':'')+' onclick="dressPet('+i+')">'+(c||'原樣')+' '+(i>=lv?'🔒 '+limitsXP[i]+' 點':p.wear===i?'✓':'')+'</button>').join('')+'</div>'
+}
+function dressPet(i){if(limitsXP[i]<=buddy().xp)buddy().wear=i;draw();journal()}
+function collectDaily(){sunrise();if(!s.claimed&&s.n>=5&&s.fed){s.claimed=true;s.coins+=5;s.food++}journal()}
+
+sunrise();musicState();draw();save();if(s.pal==null)choose(false);else home()
 </script><style>
 #study{border:0;border-radius:24px;background:#fffbf4;color:#543835;width:min(94vw,460px);max-height:92dvh;padding:18px;box-sizing:border-box;overscroll-behavior:contain;text-align:left}
 #study::backdrop{background:#40233890}#study h2{font-size:21px;margin:14px 0}#study p{line-height:1.65;margin:12px 0;white-space:pre-line}#study .tile{background:#f6ecdf;border-radius:18px;padding:14px;margin:12px 0;overflow-wrap:anywhere}#study button{margin:4px 0;font-size:16px}#study .full{width:100%}#study .pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 9px}#study .mint{background:#dcefdc}#study .pink{background:#ffdcdb}#study .tag{color:#694b40;font-weight:700;font-size:13px}#study progress{width:100%;accent-color:#bc6374}#study small{display:block;line-height:1.55}#study button:disabled{opacity:.7}#study summary{padding:10px 0;cursor:pointer}#study a{color:#8e3954}
@@ -552,10 +1328,30 @@ const btn=(label,fn,c='full')=>'<button class="'+c+'" onclick="prep.'+fn+'">'+la
 function stop(){clearInterval(timer);token++;busy=false;if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel()}
 function view(t){box.innerHTML=t;box.scrollTop=0}
 function open(){if(!box.open)box.showModal();menu()}
+book.skills??=Array.from({length:5},()=>[0,0])
+book.errors??={}
+function report(){
+ let html=btn('‹ 自習室','menu()')+'<h2>五大能力</h2><small>自本次更新起，統計自習室所有實際作答，含訂正與已交卷模考。點選能力可練習該區錯題最多的題型。</small>'
+ ;['文字讀寫','語彙','文法','閱讀','聽力'].forEach((name,i)=>{
+ const [hit,total]=book.skills[i],counts=types.map(()=>0)
+ for(const id of book.wrong)if(byId[id])counts[byId[id].k]++
+ const k=[[0,1],[2,3],[4,5,6],[7,8,9],[10,11,12,13]][i].sort((a,b)=>counts[b]-counts[a])[0]
+ html+=btn(name+'　'+(total?hit+'/'+total+' · '+pct(hit,total)+'%':'尚未作答')+'　› '+types[k],'drill('+k+')','full mint')+'<progress value="'+hit+'" max="'+(total||1)+'"></progress>'
+ })
+ view(html)
+}
+function track(x,ok,a){
+ if(a==='未作答')return
+ const score=book.skills[x.k<2?0:x.k<4?1:x.k<7?2:x.k<10?3:4]
+ score[1]++;if(ok)score[0]++
+ else book.errors[x.id]=(book.errors[x.id]||0)+1
+}
+
 function menu(){stop();finished=true
 let html='<div class=row><b>🌸 N5 自習室</b>'+btn('回小屋','close()','')+'</div><h2>今天想加強什麼？</h2><div class=pairs>'+btn('🌱 初學模式',"style(1)",book.level==='easy'?'mint':'')+btn('🌸 練習模式',"style(2)",book.level!=='easy'?'mint':'')+'</div><small>'+(book.level==='easy'?'顯示中文指引與詞義':'答題時可切換中文提示')+' · 漢字讀寫考點於作答後揭曉</small>'+btn('📖 考試日文指令 · 16 句','guide()')+'<small>原創練習 · 已作答 '+book.seen.length+' / '+Object.keys(byId).length+' 題 · 待複習 '+book.wrong.length+' 題</small>'+btn('⏱ 全科模考 · 67 題 / 90 分鐘','intro()','full mint')+btn('🔊 試聽日語語音','test()')+'<small id=notice>聽力使用裝置日語合成語音，請先確認聽得見。</small>'
 if(book.pending){let d=book.pending;html=html.replace('<h2>', '<div class=tile>'+btn('繼續'+(d.mode==='mock'?'模考':d.mode==='review'?'錯題':'練習')+' · 已答 '+d.answers.length+' / '+d.ids.length,'resume()','full mint')+'<small>同一瀏覽器保留最近一回'+(d.mode==='mock'?' · 離開仍計時':'')+'</small></div><h2>')}
-if(book.wrong.length)html+=btn('訂正錯題 · 每回最多 10 題','review()','full pink')
+html+=btn("📊 五大能力分析","report()")
+if(book.wrong.length)html+=btn('智慧訂正 · 常錯優先，最多 10 題','review()','full pink')
 groups.forEach((g,j)=>{html+='<h3>'+g+' · '+limits[j]+' 分</h3><div class=pairs>';types.forEach((t,k)=>{if(group(k)===j)html+=btn(t+'<small>完成 '+pool[k].filter(x=>book.seen.includes(x.id)).length+' / '+pool[k].length+'</small>','drill('+k+')')});html+='</div>'})
 html+='<h3>最近模考</h3>'+ (book.history.map(x=>'<p>'+x+'</p>').join('')||'<small>完成整套後會保留最近五次成績。</small>')+'<details><summary>計分與備考建議</summary>'+rules()+'</details>';view(html)}
 function rules(){return '<p>正式 N5 採尺度得點。總分至少 80/180，語言知識與閱讀至少 38/120，聽力至少 19/60，缺考任一科不能合格。</p><p>本工具依答對比例換算，前兩科合計 答對數 ÷ 43 × 120，聽力答對數 ÷ 24 × 60，各自四捨五入。未答算錯。建議連續三次兩區各達 80%，再用官方例題與真人錄音交叉檢驗。這是自訂目標，非合格預測。</p><a target="_blank" rel="noopener" href="https://www.jlpt.jp/e/samples/sampleindex.html">JLPT 官方練習題 ↗</a>'}
@@ -565,7 +1361,7 @@ function fail(){if(id!==token)return;busy=false;plays=0;notice.textContent='無�
 try{let u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.91;busy=true;notice.textContent=mode==='mock'&&!finished?'きいて ください':'播放中…';u.onend=()=>{if(token!==id)return;busy=false;notice.textContent=mode==='mock'&&!finished?'えらんで ください':'播放完畢';if(cb)cb()};u.onerror=fail;speechSynthesis.speak(u)}catch{fail()}}
 function test(){audio('こんにちは。今日はいい天気ですね。')}
 function drill(k){let a=mix(pool[k]).sort((a,b)=>Number(book.seen.includes(a.id))-Number(book.seen.includes(b.id)));begin(a.slice(0,5),'practice')}
-function review(){begin(chooseN(book.wrong,10).map(id=>byId[id]),'review')}
+function review(){begin(book.wrong.slice().sort((a,b)=>(book.errors[b]||0)-(book.errors[a]||0)).slice(0,10).map(id=>byId[id]),'review')}
 function mock(){let a=pool.flatMap((p,i)=>{if(i===10||i===11)return [...chooseN(p.slice(0,8),plan[i]-2),...chooseN(p.slice(8),2)];return chooseN(p,plan[i])});let r=new Set(a.filter(x=>x.k===0).map(x=>x.e));a.splice(7,5,...chooseN(pool[1].filter(x=>!r.has(x.e)),5));begin(a,'mock')}
 function checkpoint(rest=false,heard=false){
 book.pending={ids:list.map(x=>x.id),index,mode,part,deadline,rest,heard,order:chosen.map(v=>list[index].o.indexOf(v)),answers:log.map(({x,a})=>x.o.indexOf(a))}
@@ -616,7 +1412,7 @@ view('<div class=row>'+btn(m?'やめる':'退出','leave()','')+'<b>'+(m?jpTypes
 function listen(){if(busy||mode==='mock'&&plays)return;let x=list[index];plays++;$('listen').disabled=true
 audio(x.voice+(x.spoken?chosen.map((a,i)=>'。'+['一番','二番','三番'][i]+'。'+a).join(''):'') ,()=>{if(mode==='mock')checkpoint(false,true);$('listen').disabled=mode==='mock';if(log.length>index)return;$('ans').querySelectorAll('button').forEach(b=>b.disabled=false)})}
 function note({x,a,ok}){return '<p class=tile>'+(ok?'🌷 答對':'再練一次 · '+a)+'\n'+(x.voice?x.voice+'\n':'')+'正解　'+(x.k<2?'<ruby>'+lex[pool[x.k].indexOf(x)][0]+'<rt>'+lex[pool[x.k].indexOf(x)][1]+'</rt></ruby>':ruby(x.o[0]))+'\n'+x.e+'</p>'}
-function remember({x,ok,a}){if(a!=='未作答'&&!book.seen.includes(x.id))book.seen.push(x.id);book.wrong=book.wrong.filter(id=>id!==x.id);if(!ok)book.wrong.push(x.id);else{s.coins+=2;s.water++;s.n++}}
+function remember({x,ok,a}){track(x,ok,a);if(a!=='未作答'&&!book.seen.includes(x.id))book.seen.push(x.id);book.wrong=book.wrong.filter(id=>id!==x.id);if(!ok)book.wrong.push(x.id);else{s.coins+=2;s.water++;credit()}}
 function pick(i){if(log.length>index||busy||finished)return;if(mode==='mock'&&Date.now()>=deadline){tick();return}
 const x=list[index],a=chosen[i],entry={x,a,ok:a===x.o[0]};log.push(entry)
 if(mode==='mock')return nextQ()
@@ -632,8 +1428,8 @@ save();html+='<p>獲得 '+n+' 滴水</p>'+btn('回自習室','menu()','full mint
 types.map((t,k)=>({t,k,a:log.filter(y=>y.x.k===k)})).filter(y=>y.a.length).sort((a,b)=>hit(a.a)/a.a.length-hit(b.a)/b.a.length).forEach(({t,k,a})=>html+=btn(t+'　'+hit(a)+' / '+a.length+'　再練 ›','drill('+k+')'))
 html+='<h3>逐題解析</h3>'+log.slice().sort((a,b)=>Number(a.ok)-Number(b.ok)).map(y=>'<details><summary>'+(y.ok?'✓ ':'✗ ')+types[y.x.k]+' · '+y.x.t.slice(0,14)+'</summary><p>'+y.x.t+'</p>'+note(y)+'</details>').join('')+btn('返回','menu()');view(html)}
 function leave(){if(mode!=='mock'||finished||confirm('あとで つづけますか。じかんは とまりません。'))menu()}
-function close(){stop();box.close();home()}
+function close(){stop();box.close();studyHub()}
 box.oncancel=e=>{e.preventDefault();if(finished)close();else leave()}
-return {style,guide,resume,say,toggle,open,menu,close,drill,review,mock,startPart,listen,leave,nextQ,pick,intro,test}
+return {total:Object.keys(byId).length,report,style,guide,resume,say,toggle,open,menu,close,drill,review,mock,startPart,listen,leave,nextQ,pick,intro,test}
 })()
 </script></body></html>
